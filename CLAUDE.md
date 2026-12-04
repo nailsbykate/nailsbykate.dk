@@ -13,7 +13,7 @@ Læs `OVERBLIK.md` for priser, tider, betingelser og beslutninger om siden.
 - Priser på kortene: sektionen `id="behandlinger"`.
 - Design levels (pris + beskrivelse): `<div class="lv">` og `const LV=` i scriptet.
 - Booking – behandlinger, priser og varighed i minutter: `const SERVICES=` og `const LEVELS=` (pris, minutter).
-- Arbejdsdage, arbejdstid og skjult pause mellem kunder: `const CONFIG=`.
+- Arbejdstid pr. ugedag (`hours`) og skjult pause mellem kunder: `const CONFIG=`. Skal svare til Cal.com.
 - Betingelser: `<div class="terms" id="terms">`.
 - Praktisk / spørgsmål: sektionen `id="info"`.
 - Banner øverst: `<div class="notice">`.
