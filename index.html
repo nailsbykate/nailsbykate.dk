@@ -600,6 +600,7 @@ function openCal(){
   Cal("init",ns,{origin:"https://cal.com"});
   Cal.ns[ns]("ui",{theme:"light",hideEventTypeDetails:false,layout:"month_view",cssVarsPerTheme:{light:{"cal-brand":"#5a4135"}}});
   Cal.ns[ns]("inline",{elementOrSelector:"#cal-embed",calLink:`${CAL_USER}/${s.slug}`,config:cfg});
+  const mo=new MutationObserver(()=>{if(el.querySelector('iframe')){const p=el.querySelector('.cal-load');if(p)p.remove();mo.disconnect()}});mo.observe(el,{childList:true,subtree:true});
   setTimeout(()=>{const p=el.querySelector('.cal-load');if(p&&!el.querySelector('iframe'))p.innerHTML='Kalenderen kunne ikke hentes. <a href="'+document.getElementById('calDirect').href+'" target="_blank" rel="noopener">Åbn bookingen her</a>.'},12000);
 }
 function go(n){
