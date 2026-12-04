@@ -1,0 +1,674 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nails by Kate – Negle i Herning</title>
+<meta name="description" content="Nails by Kate – gelénegle, forlængelse, forstærkning og nail art i Herning. Book din tid online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#f8f3ed; --sand:#efe6dc; --linen:#e6d9cb; --mocha:#8a6a58; --cocoa:#5a4135; --ink:#2f2420;
+  --blush:#e8c4b8; --rose:#c98f80; --white:#fffdfb;
+  --serif:'Cormorant Garamond',Georgia,serif; --script:'Great Vibes',cursive; --sans:'Jost',system-ui,sans-serif;
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);font-weight:300;color:var(--ink);background:var(--cream);line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img,svg{display:block}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.1;color:var(--cocoa)}
+h2{font-size:clamp(2.2rem,4.5vw,3.3rem)}
+.eyebrow{font-size:.75rem;letter-spacing:.28em;text-transform:uppercase;color:var(--mocha);font-weight:400}
+.script{font-family:var(--script);font-weight:400;color:var(--rose)}
+section{padding:110px 0}
+.center{text-align:center}
+.lead{max-width:560px;margin:18px auto 0;color:#5f514b;font-size:1.05rem}
+
+/* notice */
+.notice{background:var(--cocoa);color:var(--cream);text-align:center;font-size:.85rem;letter-spacing:.06em;padding:10px 16px}
+.notice b{font-weight:500}
+
+/* nav */
+header{position:sticky;top:0;z-index:50;background:rgba(248,243,237,.86);backdrop-filter:blur(12px);border-bottom:1px solid rgba(138,106,88,.12)}
+nav{display:flex;align-items:center;justify-content:space-between;height:74px}
+.logo{font-family:var(--script);font-size:2.1rem;color:var(--cocoa);text-decoration:none;line-height:1}
+.links{display:flex;gap:34px;align-items:center;list-style:none}
+.links a{text-decoration:none;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cocoa)}
+.links a:hover{color:var(--rose)}
+.links a.btn{color:var(--cream)}
+.links a.btn:hover{color:var(--cream)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;font-family:var(--sans);font-size:.82rem;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;padding:15px 30px;border-radius:999px;background:var(--cocoa);color:var(--cream);transition:.25s}
+.btn:hover{background:var(--ink);transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--cocoa);border:1px solid var(--cocoa)}
+.btn.ghost:hover{background:var(--cocoa);color:var(--cream)}
+.btn.small{padding:11px 22px}
+.burger{display:none;background:none;border:0;cursor:pointer;width:34px;height:34px}
+.burger span{display:block;height:1.5px;background:var(--cocoa);margin:7px 4px}
+
+/* hero */
+.hero{padding:70px 0 100px;position:relative;overflow:hidden}
+.hero .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center}
+.hero h1{font-size:clamp(3rem,6.6vw,5.6rem);font-weight:400;letter-spacing:-.01em}
+.hero h1 em{font-family:var(--script);font-style:normal;color:var(--rose);font-size:1.15em;display:block;margin-top:-.08em}
+.hero p{margin:26px 0 36px;max-width:440px;font-size:1.1rem;color:#5f514b}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap}
+.hero .meta{display:flex;gap:28px;margin-top:44px;font-size:.85rem;color:var(--mocha)}
+.hero .meta div{display:flex;align-items:center;gap:8px}
+.arch{position:relative;aspect-ratio:4/5;border-radius:400px 400px var(--r) var(--r);overflow:hidden;background:linear-gradient(160deg,#f3e2d8,#e7cfc3 60%,#d9b7a8);box-shadow:0 40px 80px -40px rgba(90,65,53,.45)}
+.arch img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 45%}
+.badge{position:absolute;left:-28px;bottom:48px;background:var(--white);border-radius:18px;padding:16px 20px;box-shadow:0 20px 40px -20px rgba(90,65,53,.35);display:flex;gap:14px;align-items:center}
+.badge .num{font-family:var(--serif);font-size:2rem;color:var(--cocoa);line-height:1}
+.badge small{font-size:.75rem;color:var(--mocha);line-height:1.3;display:block}
+.hero-wrap{position:relative}
+
+/* services */
+#behandlinger{background:var(--white)}
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:60px}
+.card{background:var(--cream);border-radius:var(--r);padding:36px 32px;position:relative;transition:.3s}
+.card:hover{transform:translateY(-4px);box-shadow:0 24px 50px -30px rgba(90,65,53,.4)}
+.card h3{font-size:1.75rem;margin-bottom:6px}
+.card .desc{font-size:.92rem;color:#6d5e57;margin-bottom:22px;min-height:46px}
+.row{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-top:1px solid var(--linen);font-size:.95rem}
+.row span:last-child{font-family:var(--serif);font-size:1.2rem;color:var(--cocoa);font-weight:600}
+.card .ico{width:42px;height:42px;border-radius:50%;background:var(--blush);display:grid;place-items:center;margin-bottom:18px}
+.levels{margin-top:24px;background:var(--cocoa);color:var(--cream);border-radius:var(--r);padding:40px;display:grid;grid-template-columns:1fr 2fr;gap:40px;align-items:center}
+.levels h3{color:var(--cream);font-size:2rem}
+.levels p{color:#e3d6cc;font-size:.93rem;margin-top:8px}
+.lv{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.lv div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px 14px;text-align:center}
+.lv b{display:block;font-family:var(--serif);font-weight:500;font-size:1.15rem;letter-spacing:.04em}
+.lv i{font-style:normal;font-family:var(--serif);font-size:1.6rem;color:var(--blush)}
+.lv small{display:block;font-size:.75rem;color:#cdbdb1;margin-top:4px}
+.lv ul{list-style:none;margin-top:8px;font-size:.78rem;color:#e3d6cc;line-height:1.45}
+.lv li+li{margin-top:4px}
+
+/* gallery */
+.gal{margin-top:30px}
+.lvl{padding:34px 0;border-top:1px solid var(--linen)}
+.lvl:first-child{border-top:0}
+.lvl.hide{display:none}
+.lvl-grid figure.more{display:none}
+.lvl.open .lvl-grid figure.more{display:block}
+.seemore{margin-top:20px;background:none;border:1px solid var(--cocoa);color:var(--cocoa);padding:11px 24px;border-radius:999px;font-family:var(--sans);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.seemore:hover{background:var(--cocoa);color:var(--cream)}
+.lvl-grid{grid-template-columns:repeat(4,1fr)!important}
+@media(max-width:920px){.lvl-grid{grid-template-columns:repeat(2,1fr)!important}}
+.lvl-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.lvl-head h3{font-size:2.2rem}
+.lvl-p{font-family:var(--serif);font-size:1.3rem;color:var(--rose);font-weight:600}
+.lvl-head p{flex-basis:100%;font-size:.95rem;color:#6d5e57;margin-top:-6px}
+.lvl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.gal figure{margin:0;border-radius:18px;overflow:hidden;position:relative;cursor:zoom-in;background:var(--sand);aspect-ratio:4/5}
+.gal img{width:100%;height:100%;object-fit:cover;transition:transform .7s ease}
+.gal figure:hover img{transform:scale(1.04)}
+.gal figcaption{position:absolute;left:14px;bottom:12px;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--white);background:rgba(47,36,32,.42);backdrop-filter:blur(6px);padding:6px 12px;border-radius:999px;opacity:0;transform:translateY(6px);transition:.35s}
+.gal figure:hover figcaption{opacity:1;transform:none}
+.filters{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:40px}
+.filters button{border:1px solid var(--linen);background:var(--white);padding:9px 20px;border-radius:999px;font-family:var(--sans);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--cocoa);cursor:pointer;transition:.2s}
+.filters button.on,.filters button:hover{background:var(--cocoa);color:var(--cream);border-color:var(--cocoa)}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:50px}
+.how>div{background:var(--white);border-radius:var(--r);padding:30px 26px;position:relative}
+.how span{font-family:var(--script);font-size:3rem;color:var(--rose);line-height:1}
+.how h3{font-size:1.45rem;margin:8px 0 8px}
+.how p{font-size:.92rem;color:#5f514b}
+.gift{background:var(--cocoa);border-radius:28px;padding:56px;display:grid;grid-template-columns:1.2fr 1fr;gap:50px;align-items:center;color:#e8dcd2}
+.gift p{margin-top:14px;max-width:440px}
+.amts{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+.amts button{border:1px solid rgba(255,255,255,.3);background:transparent;color:var(--cream);padding:10px 18px;border-radius:999px;cursor:pointer;font-family:var(--sans)}
+.amts button.on{background:var(--blush);color:var(--cocoa);border-color:var(--blush)}
+.giftmsg{font-size:.85rem;color:var(--blush);min-height:1.2em}
+.card-gift{display:grid;place-items:center}
+.gc{width:100%;max-width:360px;aspect-ratio:1.6;border-radius:20px;background:linear-gradient(135deg,#f8f1ea,#ecdccf);color:var(--cocoa);padding:26px 30px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 30px 60px -20px rgba(0,0,0,.45);transform:rotate(-4deg)}
+.gc small{font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;color:var(--mocha)}
+.gc b{font-family:var(--script);font-weight:400;font-size:2.6rem;line-height:1}
+.gc i{font-style:normal;font-family:var(--serif);font-size:1.8rem;align-self:flex-end}
+.mbook{display:none}
+.q{background:var(--white);border:1px solid var(--linen);border-radius:12px;padding:12px 14px}
+.q .ql{display:block;font-size:.88rem;color:var(--ink);margin-bottom:8px;text-transform:none;letter-spacing:0}
+.form .q label{display:inline-flex;align-items:center;gap:6px;margin:0 18px 0 0;font-size:.88rem;color:var(--ink);text-transform:none;letter-spacing:0}
+.q label input{width:auto;accent-color:var(--cocoa)}
+.form .chk{display:flex;font-size:.85rem;color:#5f514b;text-transform:none;letter-spacing:0;margin:0}
+.qn{font-size:.82rem;color:#9b4a3a;margin-top:8px}
+.terms{position:fixed;inset:0;background:rgba(30,22,19,.6);display:none;align-items:center;justify-content:center;z-index:120;padding:20px}
+.terms.on{display:flex}
+.terms-box{background:var(--cream);border-radius:22px;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:36px;position:relative}
+.terms-box h3{font-size:1.9rem;margin-bottom:10px}
+.terms-box h4{font-family:var(--sans);font-weight:500;font-size:.95rem;color:var(--cocoa);margin-top:16px}
+.terms-box p{font-size:.9rem;color:#56483f;margin-top:4px}
+.terms-x{position:absolute;top:14px;right:18px;background:none;border:0;font-size:1.8rem;color:var(--cocoa);cursor:pointer}
+.lb{position:fixed;inset:0;background:rgba(30,22,19,.88);display:none;align-items:center;justify-content:center;z-index:100;padding:30px;cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:90vh;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.insta{margin-top:40px;display:flex;justify-content:center}
+
+/* about */
+#om{background:var(--sand)}
+.about{display:grid;grid-template-columns:.9fr 1.1fr;gap:80px;align-items:center}
+.portrait{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 30%,#f6e7de,#dcbcae);display:grid;place-items:center;position:relative}
+.portrait img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.portrait:after{content:"";position:absolute;inset:-14px;border:1px solid var(--mocha);border-radius:50%;opacity:.35}
+.about p{margin-top:18px;color:#56483f}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+.facts div{background:var(--cream);border-radius:16px;padding:18px}
+.facts b{font-family:var(--serif);font-size:1.25rem;font-weight:600;color:var(--cocoa);display:block}
+.facts small{font-size:.8rem;color:var(--mocha)}
+
+/* booking */
+#booking{background:var(--white)}
+.booker{margin:56px auto 0;max-width:960px;background:var(--cream);border-radius:28px;display:grid;grid-template-columns:1fr 300px;overflow:hidden;box-shadow:0 40px 80px -50px rgba(90,65,53,.5)}
+.bmain{padding:40px}
+.steps{display:flex;gap:8px;margin-bottom:30px}
+.steps div{flex:1;height:3px;border-radius:3px;background:var(--linen);transition:.3s}
+.steps div.on{background:var(--rose)}
+.bstep{display:none;animation:fade .35s ease}
+.bstep.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bstep h3{font-size:1.7rem;margin-bottom:4px}
+.bstep .sub{font-size:.9rem;color:var(--mocha);margin-bottom:22px}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.opt{border:1px solid var(--linen);background:var(--white);border-radius:14px;padding:14px 16px;cursor:pointer;text-align:left;font-family:var(--sans);font-size:.92rem;color:var(--ink);display:flex;justify-content:space-between;align-items:center;transition:.2s}
+.opt:hover{border-color:var(--rose)}
+.opt.sel{border-color:var(--cocoa);background:var(--cocoa);color:var(--cream)}
+.opt small{display:block;font-size:.75rem;opacity:.7}
+.opt .p{font-family:var(--serif);font-size:1.15rem;font-weight:600}
+.grp{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mocha);margin:20px 0 10px}
+.grp:first-of-type{margin-top:0}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.cal-head b{font-family:var(--serif);font-size:1.3rem;font-weight:500;text-transform:capitalize}
+.cal-head button{background:var(--white);border:1px solid var(--linen);width:36px;height:36px;border-radius:50%;cursor:pointer;color:var(--cocoa);font-size:1rem}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.cal .dn{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mocha);padding:4px 0}
+.cal button{aspect-ratio:1;border:0;border-radius:12px;background:var(--white);font-family:var(--sans);font-size:.92rem;cursor:pointer;color:var(--ink);transition:.15s}
+.cal button:disabled{background:transparent;color:#c9bbb0;cursor:default;text-decoration:line-through}
+.cal button:not(:disabled):hover{background:var(--blush)}
+.cal button.sel{background:var(--cocoa);color:var(--cream)}
+.times{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:20px}
+.times button{padding:11px 0;border:1px solid var(--linen);border-radius:12px;background:var(--white);cursor:pointer;font-family:var(--sans);font-size:.88rem}
+.times button.sel{background:var(--cocoa);color:var(--cream);border-color:var(--cocoa)}
+.times button:disabled{opacity:.35;cursor:default;text-decoration:line-through}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form label{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mocha);display:block;margin-bottom:6px}
+.form .full{grid-column:1/-1}
+.form input,.form textarea{width:100%;border:1px solid var(--linen);background:var(--white);border-radius:12px;padding:13px 14px;font-family:var(--sans);font-size:.95rem;color:var(--ink);outline:none}
+.form input:focus,.form textarea:focus{border-color:var(--rose)}
+.form textarea{min-height:84px;resize:vertical}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:.85rem;color:#5f514b;text-transform:none;letter-spacing:0}
+.chk input{width:auto;margin-top:4px;accent-color:var(--cocoa)}
+.bnav{display:flex;justify-content:space-between;margin-top:30px}
+.err{color:#9b4a3a;font-size:.85rem;margin-top:12px;min-height:1.2em}
+.summary{background:var(--cocoa);color:var(--cream);padding:40px 30px;display:flex;flex-direction:column}
+.summary h4{font-family:var(--serif);font-weight:500;font-size:1.5rem;margin-bottom:20px}
+.summary .li{display:flex;justify-content:space-between;gap:12px;font-size:.9rem;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.summary .li span:first-child{color:#d8c8bc}
+.summary .tot{margin-top:auto;padding-top:24px;display:flex;justify-content:space-between;align-items:baseline}
+.summary .tot b{font-family:var(--serif);font-size:2.2rem;font-weight:500}
+.summary .note{font-size:.75rem;color:#cdbdb1;margin-top:10px}
+.done{text-align:center;padding:30px 10px}
+.done .ring{width:74px;height:74px;border-radius:50%;background:var(--blush);display:grid;place-items:center;margin:0 auto 20px}
+.demo{display:inline-block;margin-top:18px;background:#fff3d6;color:#6b5320;font-size:.8rem;padding:8px 14px;border-radius:10px}
+
+/* info */
+.info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:50px}
+details{background:var(--white);border-radius:18px;padding:22px 26px}
+summary{cursor:pointer;font-family:var(--serif);font-size:1.3rem;color:var(--cocoa);list-style:none;display:flex;justify-content:space-between}
+summary::after{content:"+";font-family:var(--sans);font-weight:300}
+details[open] summary::after{content:"–"}
+details p{margin-top:12px;font-size:.93rem;color:#5f514b}
+
+/* footer */
+footer{background:var(--ink);color:#d6c8bd;padding:80px 0 40px}
+.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}
+footer .logo{color:var(--cream);font-size:2.6rem}
+footer h5{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--blush);margin-bottom:14px;font-weight:400}
+footer p,footer a{font-size:.92rem;color:#d6c8bd;text-decoration:none}
+footer a:hover{color:var(--cream)}
+.copy{margin-top:60px;padding-top:24px;border-top:1px solid rgba(255,255,255,.1);font-size:.78rem;color:#9b8b80;display:flex;justify-content:space-between}
+
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s ease}
+.reveal.in{opacity:1;transform:none}
+
+@media(max-width:920px){
+  .hero .grid,.about,.levels{grid-template-columns:1fr}
+  .arch{max-width:420px;margin:0 auto}
+  .badge{left:8px}
+  .price-grid{grid-template-columns:1fr}
+  .how{grid-template-columns:1fr 1fr}
+  .gift{grid-template-columns:1fr;padding:36px 26px}
+  .mbook{display:flex;position:fixed;left:16px;right:16px;bottom:16px;z-index:60;justify-content:center;box-shadow:0 14px 30px -10px rgba(47,36,32,.6)}
+  body{padding-bottom:80px}
+  .lvl-grid{grid-template-columns:repeat(2,1fr);gap:12px}.gal figcaption{opacity:1;transform:none}
+  .booker{grid-template-columns:1fr}
+  .info-grid,.fgrid{grid-template-columns:1fr}
+  .links{display:none;position:absolute;top:74px;left:0;right:0;flex-direction:column;background:var(--cream);padding:24px;gap:20px;border-bottom:1px solid var(--linen)}
+  .links.open{display:flex}
+  .burger{display:block}
+  section{padding:80px 0}
+  .portrait{max-width:320px;margin:0 auto}
+}
+@media(max-width:560px){
+  .opts,.form{grid-template-columns:1fr}
+  .times{grid-template-columns:repeat(3,1fr)}
+  .lv{grid-template-columns:repeat(2,1fr)}
+  .how{grid-template-columns:1fr}
+  .facts{grid-template-columns:1fr}
+  .bmain{padding:26px 20px}
+  .copy{flex-direction:column;gap:8px}
+}
+</style>
+</head>
+<body>
+
+<div class="notice">✦ Jeg tager <b>nye kunder ind fra januar</b> – book allerede nu ✦</div>
+
+<header>
+  <nav class="wrap">
+    <a href="#top" class="logo">Nails by Kate</a>
+    <ul class="links" id="links">
+      <li><a href="#behandlinger">Behandlinger</a></li>
+      <li><a href="#galleri">Galleri</a></li>
+      <li><a href="#om">Om Kate</a></li>
+      <li><a href="#gavekort">Gavekort</a></li>
+      <li><a href="#info">Praktisk</a></li>
+      <li><a href="#booking" class="btn small">Book tid</a></li>
+    </ul>
+    <button class="burger" aria-label="Menu" onclick="document.getElementById('links').classList.toggle('open')"><span></span><span></span><span></span></button>
+  </nav>
+</header>
+
+<main id="top">
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap grid">
+    <div class="reveal">
+      <div class="eyebrow">Negle i Herning</div>
+      <h1>Smukke negle,<em>lavet med kærlighed</em></h1>
+      <p>Forlængelse, forstærkning og nail art – fra det helt enkle og naturlige til detaljeret design. Book din tid online på under et minut.</p>
+      <div class="cta">
+        <a href="#booking" class="btn">Book din tid</a>
+        <a href="#behandlinger" class="btn ghost">Se priser</a>
+      </div>
+      <div class="meta">
+        <div>📍 7400 Herning</div>
+        <div>✦ Kandii-produkter</div>
+      </div>
+    </div>
+    <div class="hero-wrap reveal">
+      <div class="arch"><img src="img/forside.jpg" alt="Negle med lyserøde 3D-blomster, fransk kant og guldperler" fetchpriority="high"></div>
+      <div class="badge"><div class="num">♡</div><div><b style="font-weight:500">Holdbare negle</b><small>Bygget til at holde i ugevis</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="behandlinger">
+  <div class="wrap">
+    <div class="center reveal">
+      <div class="eyebrow">Prisliste</div>
+      <h2>Behandlinger <span class="script">&amp;</span> priser</h2>
+      <p class="lead">Vælg din behandling og tilføj design efter lyst. Alle priser er inkl. moms.</p>
+    </div>
+    <div class="price-grid">
+      <div class="card reveal">
+        <div class="ico">✦</div>
+        <h3>Forlængelse</h3>
+        <p class="desc">Nyt sæt med forlængelse i den længde og form, du drømmer om.</p>
+        <div class="row"><span>Kort</span><span>250 kr.</span></div>
+        <div class="row"><span>Mellem</span><span>275 kr.</span></div>
+        <div class="row"><span>Lang</span><span>300 kr.</span></div>
+      </div>
+      <div class="card reveal">
+        <div class="ico">♡</div>
+        <h3>Forstærkning</h3>
+        <p class="desc">Styrk dine egne negle – naturligt look, ekstra holdbarhed.</p>
+        <div class="row"><span>Kort</span><span>225 kr.</span></div>
+        <div class="row"><span>Lang</span><span>250 kr.</span></div>
+        <div class="row"><span>Opfyldning</span><span>250 kr.</span></div>
+      </div>
+      <div class="card reveal">
+        <div class="ico">◌</div>
+        <h3>Aftagning</h3>
+        <p class="desc">Skånsom aftagning – alene eller sammen med et nyt sæt.</p>
+        <div class="row"><span>Aftagning m. nyt sæt</span><span>100 kr.</span></div>
+        <div class="row"><span>Aftagning</span><span>150 kr.</span></div>
+        <div class="row" style="border-top-style:dashed"><span style="font-size:.85rem;color:var(--mocha)">Opfyldning: inden for 3–4 uger</span><span></span></div>
+      </div>
+    </div>
+    <div class="levels reveal">
+      <div>
+        <div class="eyebrow" style="color:var(--blush)">Tilvalg</div>
+        <h3>Design levels</h3>
+        <p>Fra en enkel accent til fuld nail art. Usikker på dit level? Send et billede med i bookingen.</p>
+      </div>
+      <div class="lv">
+        <div><b>Level I</b><i>40 kr.</i><ul><li>Fransk kant</li><li>Få detaljer på 1–2 negle</li></ul></div>
+        <div><b>Level II</b><i>60 kr.</i><ul><li>Helfarve</li><li>Simpelt design</li></ul></div>
+        <div><b>Level III</b><i>80 kr.</i><ul><li>3D-design, fx blomster</li><li>Sten og chrome</li><li>Avanceret nail art</li></ul></div>
+        <div><b>Level IIII</b><i>100 kr.</i><ul><li>Meget 3D</li><li>Stort tegnearbejde</li><li>Meget tidskrævende</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="galleri">
+  <div class="wrap">
+    <div class="center reveal">
+      <div class="eyebrow">Inspiration</div>
+      <h2>Mine <span class="script">seneste</span> sæt</h2>
+      <p class="lead">Se mine sæt opdelt efter design-level, så du kan se, hvad du får for pengene. Klik for at se dem større. Følg med på Instagram for nye designs hver uge.</p>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="gal" id="gal"></div>
+    <div class="insta"><a class="btn ghost" href="https://www.instagram.com/nails_.by._kate/" target="_blank" rel="noopener">Følg @nails_.by._kate</a></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="om">
+  <div class="wrap about">
+    <div class="portrait reveal"><img src="img/kate.jpg" alt="Kate fra Nails by Kate"></div>
+    <div class="reveal">
+      <div class="eyebrow">Om mig</div>
+      <h2>Hej, jeg er <span class="script">Kate</span></h2>
+      <p>Jeg er selvlært negletekniker fra Herning, og negle er min store passion. Jeg elsker at skabe sæt, der passer præcis til dig – uanset om du drømmer om et naturligt, elegant look eller vil have detaljeret nail art med glimmer, leopard og hjerter.</p>
+      <p>Jeg arbejder med produkter fra Kandii, og jeg går meget op i holdbarhed og en præcis applikation, så dine negle ser flotte ud i ugevis.</p>
+      <div class="facts">
+        <div><b>Selvlært</b><small>Med passion for detaljer</small></div>
+        <div><b>Kandii</b><small>Kvalitetsprodukter</small></div>
+        <div><b>Herning</b><small>7400 – hjemmeklinik</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section id="saadan" style="padding:90px 0">
+  <div class="wrap">
+    <div class="center reveal">
+      <div class="eyebrow">Ny kunde?</div>
+      <h2>Sådan <span class="script">foregår</span> det</h2>
+    </div>
+    <div class="how">
+      <div class="reveal"><span>1</span><h3>Vælg behandling</h3><p>Vælg længde og evt. design-level. Er du i tvivl, så vælg det nærmeste og upload et inspirationsbillede.</p></div>
+      <div class="reveal"><span>2</span><h3>Book din tid</h3><p>Find en ledig tid i kalenderen. Du får en bekræftelse med det samme og en påmindelse dagen før.</p></div>
+      <div class="reveal"><span>3</span><h3>Kom &amp; nyd det</h3><p>Mød op med rene negle uden lak. Vi taler design igennem, inden jeg går i gang.</p></div>
+      <div class="reveal"><span>4</span><h3>Opfyldning</h3><p>Efter 3–4 uger booker du opfyldning, så dine negle bliver ved med at se flotte ud.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- GAVEKORT -->
+<section id="gavekort" style="padding:0 0 110px">
+  <div class="wrap">
+    <div class="gift reveal">
+      <div>
+        <div class="eyebrow" style="color:var(--blush)">Den perfekte gave</div>
+        <h2 style="color:var(--cream)">Giv et <span class="script" style="color:var(--blush)">gavekort</span></h2>
+        <p>Til fødselsdag, jul eller bare fordi. Vælg et beløb – gavekortet sendes som en flot PDF, der kan printes eller sendes videre.</p>
+        <div class="amts" id="amts"><button>250 kr.</button><button class="on">300 kr.</button><button>400 kr.</button><button>500 kr.</button></div>
+        <button class="btn" style="background:var(--cream);color:var(--cocoa);margin-top:26px" onclick="giftReq()">Bestil gavekort</button>
+        <p class="giftmsg" id="giftmsg"></p>
+      </div>
+      <div class="card-gift"><div class="gc"><small>Gavekort</small><b>Nails by Kate</b><i id="gcAmt">300 kr.</i></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section id="booking">
+  <div class="wrap">
+    <div class="center reveal">
+      <div class="eyebrow">Online booking</div>
+      <h2>Book <span class="script">din</span> tid</h2>
+      <p class="lead">Vælg behandling, dato og tid – du får en bekræftelse på mail, og tiden lægges direkte i min kalender.</p>
+    </div>
+
+    <div class="booker reveal">
+      <div class="bmain">
+        <div class="steps"><div class="on"></div><div></div><div></div><div></div></div>
+
+        <!-- step 1 -->
+        <div class="bstep on" data-step="1">
+          <h3>Vælg behandling</h3>
+          <p class="sub">Vælg én behandling og evt. design.</p>
+          <div id="svcOpts"></div>
+          <div class="grp">Design (valgfrit)</div>
+          <div class="opts" id="lvlOpts"></div>
+          <div class="err" id="err1"></div>
+          <div class="bnav"><span></span><button class="btn" onclick="go(2)">Vælg tid →</button></div>
+        </div>
+
+        <!-- step 2 -->
+        <div class="bstep" data-step="2">
+          <h3>Vælg dato &amp; tid</h3>
+          <p class="sub">Ledige tider vises ud fra min kalender.</p>
+          <div class="cal-head"><button onclick="shiftMonth(-1)" aria-label="Forrige måned">‹</button><b id="monthLbl"></b><button onclick="shiftMonth(1)" aria-label="Næste måned">›</button></div>
+          <div class="cal" id="cal"></div>
+          <div class="times" id="times"></div>
+          <div class="err" id="err2"></div>
+          <div class="bnav"><button class="btn ghost" onclick="go(1)">← Tilbage</button><button class="btn" onclick="go(3)">Videre →</button></div>
+        </div>
+
+        <!-- step 3 -->
+        <div class="bstep" data-step="3">
+          <h3>Dine oplysninger</h3>
+          <p class="sub">Så jeg kan bekræfte din tid.</p>
+          <form class="form" id="fm" onsubmit="event.preventDefault();go(4)">
+            <div><label for="nm">Navn</label><input id="nm" autocomplete="name" required></div>
+            <div><label for="ph">Telefon</label><input id="ph" type="tel" autocomplete="tel" required></div>
+            <div class="full"><label for="em">E-mail</label><input id="em" type="email" autocomplete="email" required></div>
+            <div class="full"><label for="nt">Ønsker til design (valgfrit)</label><textarea id="nt" placeholder="Fx form, farve eller et link til inspiration"></textarea></div>
+            <div class="full"><label for="up">Inspirationsbillede (valgfrit)</label><input id="up" type="file" accept="image/*" style="padding:10px"><img id="upPrev" alt="" style="display:none;margin-top:10px;max-height:120px;border-radius:10px"></div>
+            <label class="chk full"><input type="checkbox" id="nw"> Jeg er ny kunde</label>
+            <label class="chk full"><input type="checkbox" id="ok" required> Jeg har læst og accepterer <a href="#" onclick="openTerms(event)" style="color:var(--cocoa);text-decoration:underline">betingelserne</a></label>
+          </form>
+          <div class="err" id="err3"></div>
+          <div class="bnav"><button class="btn ghost" onclick="go(2)">← Tilbage</button><button class="btn" onclick="go(4)">Bekræft booking</button></div>
+        </div>
+
+        <!-- step 4 -->
+        <div class="bstep" data-step="4">
+          <div class="done">
+            <div class="ring"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#5a4135" stroke-width="2"><path d="M5 12l5 5L20 7"/></svg></div>
+            <h3>Tak, <span id="dnName"></span>!</h3>
+            <p class="sub" style="margin-top:8px">Din tid er reserveret <b id="dnWhen"></b>.<br>Du modtager en bekræftelse på mail.</p>
+            <div class="demo">Demo – bookingen kobles til Kates kalender, når siden går live</div>
+            <div style="margin-top:26px"><button class="btn ghost" onclick="resetBooking()">Book en tid mere</button></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="summary">
+        <h4>Din booking</h4>
+        <div class="li"><span>Behandling</span><span id="sSvc">–</span></div>
+        <div class="li"><span>Design</span><span id="sLvl">Intet</span></div>
+        <div class="li"><span>Varighed</span><span id="sDur">–</span></div>
+        <div class="li"><span>Tidspunkt</span><span id="sWhen">–</span></div>
+        <div class="tot"><span>I alt</span><b id="sTot">0 kr.</b></div>
+        <div class="note">Betaling sker på dagen – kontant.</div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- INFO -->
+<section id="info" style="background:var(--sand)">
+  <div class="wrap">
+    <div class="center reveal">
+      <div class="eyebrow">Praktisk</div>
+      <h2>Godt <span class="script">at</span> vide</h2>
+    </div>
+    <div class="info-grid">
+      <details class="reveal" open><summary>Hvor holder negle hos dig?</summary><p>Et sæt holder typisk 3–4 uger. Derefter anbefaler jeg en opfyldning, så neglene bliver ved med at være stærke og flotte.</p></details>
+      <details class="reveal"><summary>Hvad hvis jeg bliver forhindret?</summary><p>Giv besked senest 24 timer før din tid. Ved udeblivelse uden afbud kan jeg opkræve et gebyr.</p></details>
+      <details class="reveal"><summary>Hvordan forbereder jeg mig?</summary><p>Kom gerne med rene negle uden neglelak. Har du et sæt på fra en anden, så vælg aftagning i bookingen.</p></details>
+      <details class="reveal"><summary>Hvordan betaler jeg?</summary><p>Fra januar tager jeg kun imod kontant betaling efter behandlingen.</p></details>
+      <details class="reveal"><summary>Kan jeg medbringe inspiration?</summary><p>Ja, meget gerne! Skriv dine ønsker eller indsæt et link i bookingen, så jeg kan forberede mig.</p></details>
+      <details class="reveal"><summary>Hvordan passer jeg på mine negle?</summary><p>Brug handsker til rengøring og opvask, smør neglebånd med neglebåndsolie dagligt, og brug ikke neglene som værktøj. Opstår der en skade, så skriv – så finder vi en løsning.</p></details>
+      <details class="reveal"><summary>Hvor ligger du?</summary><p>Jeg holder til i 7400 Herning. Den præcise adresse får du i bekræftelsen.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="lb" id="lb" onclick="this.classList.remove('on')"><img alt=""></div>
+<a href="#booking" class="btn mbook">Book tid</a>
+<div class="terms" id="terms" onclick="if(event.target===this)closeTerms()"><div class="terms-box" role="dialog" aria-label="Betingelser">
+  <button class="terms-x" onclick="closeTerms()" aria-label="Luk">×</button>
+  <h3>Betingelser for booking</h3>
+  <h4>1. Booking</h4><p>Din tid er reserveret, når du har modtaget en bekræftelse. Book én tid pr. person.</p>
+  <h4>2. Afbud og udeblivelse</h4><p>Afbud skal ske senest 24 timer før din tid. Ved senere afbud eller udeblivelse kan jeg opkræve 50 % af behandlingens pris. Udebliver du flere gange, kan jeg kræve betaling på forhånd ved næste booking.</p>
+  <h4>3. Forsinkelse</h4><p>Kommer du mere end 15 minutter for sent, kan behandlingen blive kortere eller flyttet til en anden dag. Du betaler fuld pris for den behandling, du har booket.</p>
+  <h4>4. Betaling</h4><p>Du betaler kontant efter behandlingen.</p>
+  <h4>5. Design og pris</h4><p>Prisen afhænger af behandling og design-level. Vil du ændre design på dagen, aftaler vi den nye pris, før jeg går i gang.</p>
+  <h4>6. Forberedelse</h4><p>Mød op med rene negle uden neglelak. Har du gel eller akryl på fra en anden, skal du booke aftagning.</p>
+  <h4>7. Holdbarhed og reklamation</h4><p>Løfter eller knækker en negl inden for 5 dage uden at det skyldes et uheld, retter jeg den gratis. Skriv til mig med et billede. Brug handsker til rengøring og opvask, og brug ikke neglene som værktøj.</p>
+  <h4>8. Allergi og helbred</h4><p>Gel og akryl indeholder akrylater, som kan give allergi. Fortæl mig før behandlingen, hvis du har allergier eller har haft reaktioner. Har du sår, svamp eller infektion på negle eller neglebånd, kan jeg ikke lave dine negle, før det er helet.</p>
+  <h4>9. Dine oplysninger</h4><p>Dit navn, telefonnummer og din e-mail bruges kun til din booking, bekræftelser og påmindelser. Billeder af dine negle kan blive delt på Instagram – aldrig med dit ansigt eller navn. Sig til, hvis du ikke ønsker det.</p>
+  <button class="btn" style="margin-top:20px" onclick="closeTerms()">Luk</button>
+</div></div>
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><div class="logo">Nails by Kate</div><p style="margin-top:14px;max-width:320px">Negle med kærlighed og omtanke – i Herning.</p></div>
+      <div><h5>Kontakt</h5><p>7400 Herning</p><p><a href="https://www.instagram.com/nails_.by._kate/" target="_blank" rel="noopener">Instagram: @nails_.by._kate</a></p></div>
+      <div><h5>Genveje</h5><p><a href="#behandlinger">Priser</a></p><p><a href="#booking">Book tid</a></p><p><a href="#info">Praktisk info</a></p><p><a href="#" onclick="openTerms(event)">Betingelser</a></p></div>
+    </div>
+    <div class="copy"><span>© 2026 Nails by Kate</span><span>Herning, Danmark</span></div>
+  </div>
+</footer>
+
+<script>
+/* ===== KONFIGURATION – rettes til Kates rigtige tider ===== */
+const CONFIG = {
+  workDays:[1,2,3,4,5],        // hverdage (Kate: ca. kl. 8-17)
+  dayStart:"08:00", dayEnd:"17:00", // arbejdstid
+  step:15,                     // mulige starttider hvert 15. min
+  bufferMin:15,                // skjult pause efter hver kunde (kun synlig for Kate)
+  firstBookable: new Date(2027,0,4), // nye kunder fra januar
+  monthsAhead:3
+};
+const SERVICES = [
+  {grp:"Forlængelse",items:[["Forlængelse – kort",250,105],["Forlængelse – mellem",275,105],["Forlængelse – lang",300,105]]},
+  {grp:"Forstærkning af egen negl",items:[["Forstærkning – kort",225,90],["Forstærkning – lang",250,90]]},
+  {grp:"Opfyldning",items:[["Opfyldning",250,90]]},
+  {grp:"Aftagning",items:[["Aftagning m. nyt sæt",100,30],["Aftagning",150,45]]}
+];
+const LEVELS=[["Intet design",0,0],["Level I",40,20],["Level II",60,30],["Level III",80,45],["Level IIII",100,75]];
+
+
+/* ===== Booking ===== */
+const st={svc:null,lvl:0,date:null,time:null,view:new Date(CONFIG.firstBookable.getFullYear(),CONFIG.firstBookable.getMonth(),1)};
+const kr=n=>n.toLocaleString('da-DK')+' kr.';
+const dur=m=>{const h=Math.floor(m/60),r=m%60;return (h?h+' t ':'')+(r?r+' min':'')};
+const svcBox=document.getElementById('svcOpts');
+svcBox.innerHTML=SERVICES.map((g,gi)=>`<div class="grp">${g.grp}</div><div class="opts">${g.items.map((it,ii)=>`<button class="opt" data-s="${gi}-${ii}"><span>${it[0].split(' – ')[1]?it[0].split(' – ')[1][0].toUpperCase()+it[0].split(' – ')[1].slice(1):it[0]}<small>ca. ${dur(it[2])}</small></span><span class="p">${it[1]} kr.</span></button>`).join('')}</div>`).join('');
+svcBox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{svcBox.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');const[g,i]=b.dataset.s.split('-');st.svc=SERVICES[g].items[i];upd()});
+const lvlBox=document.getElementById('lvlOpts');
+lvlBox.innerHTML=LEVELS.map((l,i)=>`<button class="opt${i===0?' sel':''}" data-l="${i}"><span>${l[0]}${l[2]?`<small>+ ${dur(l[2])}</small>`:''}</span><span class="p">${l[1]?'+'+l[1]+' kr.':''}</span></button>`).join('');
+lvlBox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{lvlBox.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');st.lvl=+b.dataset.l;upd()});
+
+function fmtWhen(){if(!st.date)return'–';return st.date.toLocaleDateString('da-DK',{weekday:'short',day:'numeric',month:'short'})+(st.time?' kl. '+st.time:'')}
+function upd(){
+  document.getElementById('sSvc').textContent=st.svc?st.svc[0]:'–';
+  document.getElementById('sLvl').textContent=LEVELS[st.lvl][0].replace('Intet design','Intet');
+  document.getElementById('sDur').textContent=st.svc?'ca. '+dur(st.svc[2]+LEVELS[st.lvl][2]):'–';
+  document.getElementById('sWhen').textContent=fmtWhen();
+  document.getElementById('sTot').textContent=kr((st.svc?st.svc[1]:0)+LEVELS[st.lvl][1]);
+}
+// ===== Ledige tider med skjult buffer =====
+// Hver booking optager behandlingstid + CONFIG.bufferMin i Kates kalender.
+// Kunden ser kun sin egen behandlingstid – bufferen vises aldrig.
+const toMin=s=>{const[a,b]=s.split(':');return +a*60+ +b}, toHHMM=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+// demo: pseudo-bookinger pr. dag (start, varighed i min) – erstattes af Kates kalender
+function bookingsFor(d){const s=d.getDate()*7+d.getMonth()*3,o=[];[[480,105],[630,90],[780,150],[900,45]].forEach((b,i)=>{if((s+i*5)%3===0)o.push(b)});return o}
+function freeTimes(d,dur){
+  const B=CONFIG.bufferMin,start=toMin(CONFIG.dayStart),end=toMin(CONFIG.dayEnd);
+  const blocked=bookingsFor(d).map(([s,l])=>[s,s+l+B]); // eksisterende kunde + buffer
+  const out=[];
+  for(let t=start;t+dur<=end;t+=CONFIG.step){
+    const a=t,b=t+dur+B; // ny kunde + buffer må ikke ramme næste kunde
+    if(blocked.every(([s,e])=>b<=s||a>=e))out.push(toHHMM(t));
+  }
+  return out;
+}
+const curDur=()=>st.svc?st.svc[2]+LEVELS[st.lvl][2]:60;
+function renderCal(){
+  const v=st.view,y=v.getFullYear(),m=v.getMonth();
+  document.getElementById('monthLbl').textContent=v.toLocaleDateString('da-DK',{month:'long',year:'numeric'});
+  const first=(new Date(y,m,1).getDay()+6)%7, days=new Date(y,m+1,0).getDate();
+  let h=['Man','Tir','Ons','Tor','Fre','Lør','Søn'].map(d=>`<div class="dn">${d}</div>`).join('');
+  for(let i=0;i<first;i++)h+='<div></div>';
+  const max=new Date(CONFIG.firstBookable);max.setMonth(max.getMonth()+CONFIG.monthsAhead);
+  for(let d=1;d<=days;d++){
+    const dt=new Date(y,m,d);
+    const ok=dt>=CONFIG.firstBookable&&dt<=max&&CONFIG.workDays.includes(dt.getDay())&&freeTimes(dt,curDur()).length>0;
+    const sel=st.date&&dt.toDateString()===st.date.toDateString();
+    h+=`<button ${ok?'':'disabled'} class="${sel?'sel':''}" data-d="${d}">${d}</button>`;
+  }
+  const c=document.getElementById('cal');c.innerHTML=h;
+  c.querySelectorAll('button:not(:disabled)').forEach(b=>b.onclick=()=>{st.date=new Date(y,m,+b.dataset.d);st.time=null;renderCal();renderTimes();upd()});
+}
+function renderTimes(){
+  const t=document.getElementById('times');
+  if(!st.date){t.innerHTML='';return}
+  const ft=freeTimes(st.date,curDur());
+  t.innerHTML=ft.length?ft.map(s=>`<button class="${st.time===s?'sel':''}">${s}</button>`).join(''):'<p style="grid-column:1/-1;color:var(--mocha);font-size:.9rem">Ingen ledige tider denne dag.</p>';
+  t.querySelectorAll('button:not(:disabled)').forEach(b=>b.onclick=()=>{st.time=b.textContent;renderTimes();upd()});
+}
+function shiftMonth(n){const v=new Date(st.view);v.setMonth(v.getMonth()+n);const min=new Date(CONFIG.firstBookable.getFullYear(),CONFIG.firstBookable.getMonth(),1);if(v<min)return;st.view=v;renderCal()}
+function go(n){
+  const cur=+document.querySelector('.bstep.on').dataset.step;
+  if(n>cur){
+    if(cur===1&&!st.svc){document.getElementById('err1').textContent='Vælg venligst en behandling.';return}
+    if(cur===2&&!(st.date&&st.time)){document.getElementById('err2').textContent='Vælg venligst en dato og et tidspunkt.';return}
+    if(cur===3){const f=document.getElementById('fm');if(!f.reportValidity()){document.getElementById('err3').textContent='Udfyld venligst navn, telefon og e-mail, og accepter betingelserne.';return}
+      document.getElementById('dnName').textContent=document.getElementById('nm').value.split(' ')[0];
+      document.getElementById('dnWhen').textContent=fmtWhen();}
+  }
+  document.querySelectorAll('.err').forEach(e=>e.textContent='');
+  document.querySelectorAll('.bstep').forEach(s=>s.classList.toggle('on',+s.dataset.step===n));
+  document.querySelectorAll('.steps div').forEach((s,i)=>s.classList.toggle('on',i<n));
+  if(n===2){renderCal();renderTimes()}
+}
+function resetBooking(){st.svc=null;st.lvl=0;st.date=null;st.time=null;document.getElementById('fm').reset();svcBox.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));lvlBox.querySelectorAll('.opt').forEach((x,i)=>x.classList.toggle('sel',i===0));upd();go(1)}
+upd();
+
+/* galleri fra posts.json – max 4 pr. level */
+const LV={I:['40 kr.','Fransk kant · få detaljer på 1–2 negle'],II:['60 kr.','Helfarve · simpelt design'],III:['80 kr.','3D-design, fx blomster · sten og chrome · avanceret nail art'],IIII:['100 kr.','Meget 3D · stort tegnearbejde · meget tidskrævende']};
+const MAX=4,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function renderGallery(posts){
+  posts.sort((a,b)=>b.date.localeCompare(a.date));
+  const groups=[...Object.keys(LV).map(k=>({key:'L'+k,name:'Level '+k,price:LV[k][0],desc:LV[k][1],items:posts.filter(p=>p.level===k)})),
+    {key:'more',name:'Flere sæt',price:'',desc:'Flere af mine sæt.',items:posts.filter(p=>!LV[p.level])}].filter(g=>g.items.length);
+  document.getElementById('filters').innerHTML='<button class="on" data-f="all">Alle</button>'+groups.map(g=>`<button data-f="${g.key}">${g.name}</button>`).join('');
+  document.getElementById('gal').innerHTML=groups.map(g=>`<div class="lvl" data-l="${g.key}"><div class="lvl-head"><h3>${g.name}</h3>${g.price?`<span class="lvl-p">${g.price}</span>`:''}<p>${g.desc}</p></div><div class="lvl-grid">${g.items.map((p,i)=>`<figure class="${i>=MAX?'more':''}"><img src="${esc(p.img)}" alt="Negle af Kate${g.price?', '+g.name.toLowerCase():''}: ${esc(p.title)}" loading="lazy"><figcaption>${esc(p.title)}</figcaption></figure>`).join('')}</div>${g.items.length>MAX?`<button class="seemore">Se flere (${g.items.length-MAX})</button>`:''}</div>`).join('');
+  document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x===b));const f=b.dataset.f;document.querySelectorAll('#gal .lvl').forEach(l=>l.classList.toggle('hide',f!=='all'&&l.dataset.l!==f))});
+  document.querySelectorAll('.seemore').forEach(b=>b.onclick=()=>{const l=b.closest('.lvl'),o=l.classList.toggle('open');const n=l.querySelectorAll('figure.more').length;b.textContent=o?'Vis færre':`Se flere (${n})`});
+  document.querySelectorAll('.gal figure').forEach(f=>f.onclick=()=>{const lb=document.getElementById('lb'),i=f.querySelector('img');lb.querySelector('img').src=i.src;lb.querySelector('img').alt=i.alt;lb.classList.add('on')});
+}
+fetch('posts.json',{cache:'no-store'}).then(r=>r.json()).then(d=>renderGallery(d.posts)).catch(()=>{document.getElementById('gal').innerHTML='<p class="center" style="color:var(--mocha)">Se mine seneste sæt på Instagram.</p>'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.getElementById('lb').classList.remove('on');closeTerms()}});
+/* betingelser + spørgsmål */
+function openTerms(e){if(e)e.preventDefault();document.getElementById('terms').classList.add('on')}
+function closeTerms(){document.getElementById('terms').classList.remove('on')}
+/* gavekort */
+document.querySelectorAll('#amts button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#amts button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('gcAmt').textContent=b.textContent});
+function giftReq(){document.getElementById('giftmsg').textContent='Demo: når siden er live, sendes bestillingen til Kate, som vender tilbage om betaling.'}
+/* upload preview */
+document.getElementById('up').onchange=e=>{const f=e.target.files[0],im=document.getElementById('upPrev');if(!f){im.style.display='none';return}im.src=URL.createObjectURL(f);im.style.display='block'};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.getElementById('lb').classList.remove('on');closeTerms()}});
+/* reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+document.querySelectorAll('.links a').forEach(a=>a.onclick=()=>document.getElementById('links').classList.remove('open'));
+</script>
+</body>
+</html>
+
+</body></html>
