@@ -14,7 +14,7 @@ Opsamling fra opbygningen af hjemmesiden (nov.–dec. 2026). Læs denne fil samm
 - Forlængelse: kort 250 kr., mellem 275 kr., lang 300 kr. – 1 t 45 min.
 - Forstærkning af egen negl: kort 225 kr., lang 250 kr. – 1 t 30 min.
 - Opfyldning: 250 kr. – 1 t 30 min. (egen kategori i bookingen)
-- Aftagning m. nyt sæt: 100 kr. – 30 min.
+- Aftagning m. nyt sæt: 100 kr. – 30 min (tillæg til forlængelse/forstærkning).
 - Aftagning: 150 kr. – 45 min.
 
 ## Design levels (tillæg)
@@ -27,8 +27,11 @@ Opsamling fra opbygningen af hjemmesiden (nov.–dec. 2026). Læs denne fil samm
 ## Booking
 - Skjult pause på 15 min efter hver kunde (kun Kate ser den).
 - Kunden skal kun acceptere betingelserne samlet – ingen ekstra spørgsmål.
-- Plan: Cal.com forbundet med Google Kalender. Én booking-type pr. behandling med flere varigheder (behandling + design). Buffer efter: 15 min. Bookingknappen på siden skal åbne Cal.com med den rigtige varighed.
-- Status (4/12-2026): online booking er lukket på siden. Kunder henvises til Instagram og booking@nailsbykate.dk, indtil Cal.com er koblet på.
+- Status (4/12-2026): online booking er åben og koblet til Cal.com (cal.com/nailsbykate), som skriver bookinger i Simply-kalenderen (booking@nailsbykate.dk).
+- Booking-typer i Cal.com: forlaengelse (120/150/180/240 min), forstaerkning (90/120/150/180/240), opfyldning (90/120/150/180), aftagning (45). Cal.com har kun faste varigheder, så siden runder op til nærmeste.
+- Bookingspørgsmål i Cal.com (identifikator): laengde, design, aftagning ("Nej" / "Ja (+100 kr., +30 min)"), betingelser. Siden udfylder dem på forhånd.
+- Aftagning med nyt sæt er et tillæg (+100 kr., +30 min) på forlængelse og forstærkning – ikke en selvstændig booking.
+- Pause 15 min efter hver kunde (buffer i Cal.com). Kates egne aftaler i kalenderen skal have 15 min lagt til sluttiden.
 
 ## Betingelser (kan justeres af Kate)
 - Afbud senest 24 timer før. Sent afbud/udeblivelse: op til 50 % af prisen.
@@ -41,6 +44,5 @@ Opsamling fra opbygningen af hjemmesiden (nov.–dec. 2026). Læs denne fil samm
 - Forsidebillede: img/forside.jpg (3D-blomster). Om mig: img/kate.jpg.
 
 ## Mangler
-- Koble bookingen til Cal.com.
 - Gavekort: knappen henviser nu til booking@nailsbykate.dk / Instagram – kan senere laves til en rigtig bestilling.
 - Automatisk opdatering af galleriet fra Instagram.

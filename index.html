@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nails by Kate – Negle i Herning</title>
-<meta name="description" content="Nails by Kate – gelénegle, forlængelse, forstærkning og nail art i Herning. Book tid via Instagram eller booking@nailsbykate.dk.">
+<meta name="description" content="Nails by Kate – gelénegle, forlængelse, forstærkning og nail art i Herning. Book din tid online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -147,6 +147,17 @@ nav{display:flex;align-items:center;justify-content:space-between;height:74px}
 .closed-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:26px 0 18px}
 .closed-note{font-size:.85rem}
 .closed-note a{color:var(--cocoa)}
+#remBox .grp,#lvlBox .grp{margin-top:26px}
+.booker.wide{grid-template-columns:1fr;max-width:1100px}
+.booker.wide .summary{display:none}
+.bhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.bsum{font-size:.9rem;color:var(--cocoa)}
+.bsum b{font-weight:500}
+.cal-embed{min-height:560px;width:100%;overflow:auto;background:var(--white);border-radius:18px}
+.cal-load{padding:40px;text-align:center;color:var(--mocha)}
+.cal-alt{font-size:.82rem;color:var(--mocha);margin-top:12px;text-align:center}
+.cal-alt a{color:var(--cocoa)}
+.btn.small{padding:10px 18px}
 .lb{position:fixed;inset:0;background:rgba(30,22,19,.88);display:none;align-items:center;justify-content:center;z-index:100;padding:30px;cursor:zoom-out}
 .lb.on{display:flex}
 .lb img{max-width:100%;max-height:90vh;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
@@ -269,7 +280,7 @@ footer a:hover{color:var(--cream)}
 </head>
 <body>
 
-<div class="notice">✦ Online booking åbner snart – <b>kontakt mig for en tid</b> på <a href="https://www.instagram.com/nails_.by._kate/" target="_blank" rel="noopener" style="color:inherit">Instagram</a> eller <a href="mailto:booking@nailsbykate.dk" style="color:inherit">booking@nailsbykate.dk</a> ✦</div>
+<div class="notice">✦ Jeg tager <b>nye kunder ind fra januar</b> – book din tid online ✦</div>
 
 <header>
   <nav class="wrap">
@@ -280,7 +291,7 @@ footer a:hover{color:var(--cream)}
       <li><a href="#om">Om Kate</a></li>
       <li><a href="#gavekort">Gavekort</a></li>
       <li><a href="#info">Praktisk</a></li>
-      <li><a href="#booking" class="btn small">Kontakt for tid</a></li>
+      <li><a href="#booking" class="btn small">Book tid</a></li>
     </ul>
     <button class="burger" aria-label="Menu" onclick="document.getElementById('links').classList.toggle('open')"><span></span><span></span><span></span></button>
   </nav>
@@ -293,9 +304,9 @@ footer a:hover{color:var(--cream)}
     <div class="reveal">
       <div class="eyebrow">Negle i Herning</div>
       <h1>Smukke negle,<em>lavet med kærlighed</em></h1>
-      <p>Forlængelse, forstærkning og nail art – fra det helt enkle og naturlige til detaljeret design. Online booking åbner snart – indtil da booker du nemt via Instagram eller mail.</p>
+      <p>Forlængelse, forstærkning og nail art – fra det helt enkle og naturlige til detaljeret design. Book din tid online – vælg behandling, design og en ledig tid i min kalender.</p>
       <div class="cta">
-        <a href="#booking" class="btn">Kontakt mig for en tid</a>
+        <a href="#booking" class="btn">Book din tid</a>
         <a href="#behandlinger" class="btn ghost">Se priser</a>
       </div>
       <div class="meta">
@@ -401,7 +412,7 @@ footer a:hover{color:var(--cream)}
     </div>
     <div class="how">
       <div class="reveal"><span>1</span><h3>Vælg behandling</h3><p>Vælg længde og evt. design-level. Er du i tvivl, så vælg det nærmeste og upload et inspirationsbillede.</p></div>
-      <div class="reveal"><span>2</span><h3>Kontakt mig for en tid</h3><p>Skriv til mig på Instagram eller på booking@nailsbykate.dk med behandling og ønsket dag, så finder vi en tid. Online booking åbner snart.</p></div>
+      <div class="reveal"><span>2</span><h3>Book din tid</h3><p>Vælg en ledig tid i min kalender. Du får en bekræftelse på mail med det samme – og kan selv flytte eller aflyse via linket i mailen.</p></div>
       <div class="reveal"><span>3</span><h3>Kom &amp; nyd det</h3><p>Mød op med rene negle uden lak. Vi taler design igennem, inden jeg går i gang.</p></div>
       <div class="reveal"><span>4</span><h3>Opfyldning</h3><p>Efter 3–4 uger booker du opfyldning, så dine negle bliver ved med at se flotte ud.</p></div>
     </div>
@@ -429,84 +440,54 @@ footer a:hover{color:var(--cream)}
 <section id="booking">
   <div class="wrap">
     <div class="center reveal">
-      <div class="eyebrow">Booking</div>
-      <h2>Kontakt <span class="script">mig</span> for en tid</h2>
-      <p class="lead">Online booking åbner snart. Indtil da booker du ved at skrive til mig – fortæl hvilken behandling og evt. design-level du ønsker, og hvilke dage der passer dig.</p>
-    </div>
-    <div class="closed reveal">
-      <div class="closed-ico">♡</div>
-      <h3>Skriv til mig for en tid</h3>
-      <p>Online booking åbner snart. Indtil da finder vi en tid sammen via Instagram eller mail.</p>
-      <div class="closed-btns">
-        <a class="btn" href="https://www.instagram.com/nails_.by._kate/" target="_blank" rel="noopener">Skriv på Instagram</a>
-        <a class="btn ghost" href="mailto:booking@nailsbykate.dk">booking@nailsbykate.dk</a>
-      </div>
-      <p class="closed-note">Se priser og tider under <a href="#behandlinger">Behandlinger</a> og <a href="#" onclick="openTerms(event)">betingelserne</a>.</p>
+      <div class="eyebrow">Online booking</div>
+      <h2>Book <span class="script">din</span> tid</h2>
+      <p class="lead">Vælg behandling og design – så viser jeg dig de ledige tider i min kalender. Du får en bekræftelse på mail med det samme.</p>
     </div>
 
-    <div class="booker" hidden style="display:none">
+    <div class="booker reveal" id="booker">
       <div class="bmain">
-        <div class="steps"><div class="on"></div><div></div><div></div><div></div></div>
+        <div class="steps"><div class="on"></div><div></div></div>
 
-        <!-- step 1 -->
+        <!-- trin 1 -->
         <div class="bstep on" data-step="1">
           <h3>Vælg behandling</h3>
           <p class="sub">Vælg én behandling og evt. design.</p>
           <div id="svcOpts"></div>
-          <div class="grp">Design (valgfrit)</div>
-          <div class="opts" id="lvlOpts"></div>
+          <div id="remBox" hidden>
+            <div class="grp">Skal et gammelt sæt tages af først?</div>
+            <div class="opts" id="remOpts">
+              <button class="opt sel" data-r="0"><span>Nej</span><span class="p"></span></button>
+              <button class="opt" data-r="1"><span>Ja<small>+ 30 min</small></span><span class="p">+100 kr.</span></button>
+            </div>
+          </div>
+          <div id="lvlBox">
+            <div class="grp">Design</div>
+            <div class="opts" id="lvlOpts"></div>
+          </div>
           <div class="err" id="err1"></div>
           <div class="bnav"><span></span><button class="btn" onclick="go(2)">Vælg tid →</button></div>
         </div>
 
-        <!-- step 2 -->
+        <!-- trin 2: Kates kalender (Cal.com) -->
         <div class="bstep" data-step="2">
-          <h3>Vælg dato &amp; tid</h3>
-          <p class="sub">Ledige tider vises ud fra min kalender.</p>
-          <div class="cal-head"><button onclick="shiftMonth(-1)" aria-label="Forrige måned">‹</button><b id="monthLbl"></b><button onclick="shiftMonth(1)" aria-label="Næste måned">›</button></div>
-          <div class="cal" id="cal"></div>
-          <div class="times" id="times"></div>
-          <div class="err" id="err2"></div>
-          <div class="bnav"><button class="btn ghost" onclick="go(1)">← Tilbage</button><button class="btn" onclick="go(3)">Videre →</button></div>
-        </div>
-
-        <!-- step 3 -->
-        <div class="bstep" data-step="3">
-          <h3>Dine oplysninger</h3>
-          <p class="sub">Så jeg kan bekræfte din tid.</p>
-          <form class="form" id="fm" onsubmit="event.preventDefault();go(4)">
-            <div><label for="nm">Navn</label><input id="nm" autocomplete="name" required></div>
-            <div><label for="ph">Telefon</label><input id="ph" type="tel" autocomplete="tel" required></div>
-            <div class="full"><label for="em">E-mail</label><input id="em" type="email" autocomplete="email" required></div>
-            <div class="full"><label for="nt">Ønsker til design (valgfrit)</label><textarea id="nt" placeholder="Fx form, farve eller et link til inspiration"></textarea></div>
-            <div class="full"><label for="up">Inspirationsbillede (valgfrit)</label><input id="up" type="file" accept="image/*" style="padding:10px"><img id="upPrev" alt="" style="display:none;margin-top:10px;max-height:120px;border-radius:10px"></div>
-            <label class="chk full"><input type="checkbox" id="nw"> Jeg er ny kunde</label>
-            <label class="chk full"><input type="checkbox" id="ok" required> Jeg har læst og accepterer <a href="#" onclick="openTerms(event)" style="color:var(--cocoa);text-decoration:underline">betingelserne</a></label>
-          </form>
-          <div class="err" id="err3"></div>
-          <div class="bnav"><button class="btn ghost" onclick="go(2)">← Tilbage</button><button class="btn" onclick="go(4)">Bekræft booking</button></div>
-        </div>
-
-        <!-- step 4 -->
-        <div class="bstep" data-step="4">
-          <div class="done">
-            <div class="ring"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#5a4135" stroke-width="2"><path d="M5 12l5 5L20 7"/></svg></div>
-            <h3>Tak, <span id="dnName"></span>!</h3>
-            <p class="sub" style="margin-top:8px">Din tid er reserveret <b id="dnWhen"></b>.<br>Du modtager en bekræftelse på mail.</p>
-            <div class="demo">Demo – bookingen kobles til Kates kalender, når siden går live</div>
-            <div style="margin-top:26px"><button class="btn ghost" onclick="resetBooking()">Book en tid mere</button></div>
+          <div class="bhead">
+            <button class="btn ghost small" onclick="go(1)">← Tilbage</button>
+            <div class="bsum" id="bsum"></div>
           </div>
+          <div id="cal-embed" class="cal-embed"><p class="cal-load">Henter ledige tider …</p></div>
+          <p class="cal-alt">Virker kalenderen ikke? <a id="calDirect" href="https://cal.com/nailsbykate" target="_blank" rel="noopener">Åbn bookingen i et nyt vindue</a> eller skriv til <a href="mailto:booking@nailsbykate.dk">booking@nailsbykate.dk</a>.</p>
         </div>
       </div>
 
       <aside class="summary">
         <h4>Din booking</h4>
         <div class="li"><span>Behandling</span><span id="sSvc">–</span></div>
-        <div class="li"><span>Design</span><span id="sLvl">Intet</span></div>
+        <div class="li" id="sRemRow" hidden><span>Aftagning</span><span id="sRem">–</span></div>
+        <div class="li" id="sLvlRow"><span>Design</span><span id="sLvl">Intet</span></div>
         <div class="li"><span>Varighed</span><span id="sDur">–</span></div>
-        <div class="li"><span>Tidspunkt</span><span id="sWhen">–</span></div>
         <div class="tot"><span>I alt</span><b id="sTot">0 kr.</b></div>
-        <div class="note">Betaling sker på dagen – kontant.</div>
+        <div class="note">Betaling sker på dagen – kontant. Ved booking accepterer du <a href="#" onclick="openTerms(event)" style="color:inherit">betingelserne</a>.</div>
       </aside>
     </div>
   </div>
@@ -533,7 +514,7 @@ footer a:hover{color:var(--cream)}
 </main>
 
 <div class="lb" id="lb" onclick="this.classList.remove('on')"><img alt=""></div>
-<a href="#booking" class="btn mbook">Kontakt for tid</a>
+<a href="#booking" class="btn mbook">Book tid</a>
 <div class="terms" id="terms" onclick="if(event.target===this)closeTerms()"><div class="terms-box" role="dialog" aria-label="Betingelser">
   <button class="terms-x" onclick="closeTerms()" aria-label="Luk">×</button>
   <h3>Betingelser for booking</h3>
@@ -553,107 +534,82 @@ footer a:hover{color:var(--cream)}
     <div class="fgrid">
       <div><div class="logo">Nails by Kate</div><p style="margin-top:14px;max-width:320px">Negle med kærlighed og omtanke – i Herning.</p></div>
       <div><h5>Kontakt</h5><p>7400 Herning</p><p><a href="https://www.instagram.com/nails_.by._kate/" target="_blank" rel="noopener">Instagram: @nails_.by._kate</a></p></div>
-      <div><h5>Genveje</h5><p><a href="#behandlinger">Priser</a></p><p><a href="#booking">Kontakt for tid</a></p><p><a href="#info">Praktisk info</a></p><p><a href="#" onclick="openTerms(event)">Betingelser</a></p></div>
+      <div><h5>Genveje</h5><p><a href="#behandlinger">Priser</a></p><p><a href="#booking">Book tid</a></p><p><a href="#info">Praktisk info</a></p><p><a href="#" onclick="openTerms(event)">Betingelser</a></p></div>
     </div>
     <div class="copy"><span>© 2026 Nails by Kate</span><span>Herning, Danmark</span></div>
   </div>
 </footer>
 
 <script>
-/* ===== KONFIGURATION – rettes til Kates rigtige tider ===== */
-const CONFIG = {
-  // arbejdstid pr. ugedag (0=søn ... 6=lør) – samme som i Cal.com
-  hours:{1:["09:00","18:00"],2:["09:00","18:00"],3:["09:00","18:00"],4:["09:00","18:00"],5:["09:00","16:00"]},
-  step:15,                     // mulige starttider hvert 15. min
-  bufferMin:15,                // skjult pause efter hver kunde (kun synlig for Kate)
-  firstBookable: new Date(2027,0,4), // nye kunder fra januar
-  monthsAhead:3
-};
-const SERVICES = [
-  {grp:"Forlængelse",items:[["Forlængelse – kort",250,105],["Forlængelse – mellem",275,105],["Forlængelse – lang",300,105]]},
-  {grp:"Forstærkning af egen negl",items:[["Forstærkning – kort",225,90],["Forstærkning – lang",250,90]]},
-  {grp:"Opfyldning",items:[["Opfyldning",250,90]]},
-  {grp:"Aftagning",items:[["Aftagning m. nyt sæt",100,30],["Aftagning",150,45]]}
+/* ===== BOOKING – kobles til Kates Cal.com (cal.com/nailsbykate) ===== */
+// slug = booking-typen i Cal.com, base = behandlingstid i min, durs = varigheder oprettet i Cal.com
+const CAL_USER="nailsbykate";
+const SERVICES=[
+  {grp:"Forlængelse",slug:"forlaengelse",base:105,durs:[120,150,180,240],rem:true,lvl:true,items:[["Kort",250],["Mellem",275],["Lang",300]]},
+  {grp:"Forstærkning af egen negl",slug:"forstaerkning",base:90,durs:[90,120,150,180,240],rem:true,lvl:true,items:[["Kort",225],["Lang",250]]},
+  {grp:"Opfyldning",slug:"opfyldning",base:90,durs:[90,120,150,180],rem:false,lvl:true,items:[["Opfyldning",250]]},
+  {grp:"Aftagning (uden nyt sæt)",slug:"aftagning",base:45,durs:[45],rem:false,lvl:false,items:[["Aftagning",150]]}
 ];
+const REMOVAL={price:100,min:30,yes:"Ja (+100 kr., +30 min)",no:"Nej"};
 const LEVELS=[["Intet design",0,0],["Level I",40,20],["Level II",60,30],["Level III",80,45],["Level IIII",100,75]];
 
-
-/* ===== Booking ===== */
-const st={svc:null,lvl:0,date:null,time:null,view:new Date(CONFIG.firstBookable.getFullYear(),CONFIG.firstBookable.getMonth(),1)};
+const st={g:null,i:null,rem:0,lvl:0};
 const kr=n=>n.toLocaleString('da-DK')+' kr.';
 const dur=m=>{const h=Math.floor(m/60),r=m%60;return (h?h+' t ':'')+(r?r+' min':'')};
+const svc=()=>st.g===null?null:SERVICES[st.g];
+const svcName=()=>{const s=svc();if(!s)return'–';const it=s.items[st.i][0];return s.items.length>1?s.grp.split(' ')[0]+' – '+it.toLowerCase():it};
+const realMin=()=>{const s=svc();if(!s)return 0;return s.base+(s.rem&&st.rem?REMOVAL.min:0)+(s.lvl?LEVELS[st.lvl][2]:0)};
+const calMin=()=>{const s=svc();const m=realMin();return s.durs.find(d=>d>=m)||s.durs[s.durs.length-1]};
+const total=()=>{const s=svc();if(!s)return 0;return s.items[st.i][1]+(s.rem&&st.rem?REMOVAL.price:0)+(s.lvl?LEVELS[st.lvl][1]:0)};
+
 const svcBox=document.getElementById('svcOpts');
-svcBox.innerHTML=SERVICES.map((g,gi)=>`<div class="grp">${g.grp}</div><div class="opts">${g.items.map((it,ii)=>`<button class="opt" data-s="${gi}-${ii}"><span>${it[0].split(' – ')[1]?it[0].split(' – ')[1][0].toUpperCase()+it[0].split(' – ')[1].slice(1):it[0]}<small>ca. ${dur(it[2])}</small></span><span class="p">${it[1]} kr.</span></button>`).join('')}</div>`).join('');
-svcBox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{svcBox.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');const[g,i]=b.dataset.s.split('-');st.svc=SERVICES[g].items[i];upd()});
+svcBox.innerHTML=SERVICES.map((g,gi)=>`<div class="grp">${g.grp}</div><div class="opts">${g.items.map((it,ii)=>`<button class="opt" data-s="${gi}-${ii}"><span>${it[0]}<small>ca. ${dur(g.base)}</small></span><span class="p">${it[1]} kr.</span></button>`).join('')}</div>`).join('');
+svcBox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{svcBox.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');const[g,i]=b.dataset.s.split('-');st.g=+g;st.i=+i;upd()});
 const lvlBox=document.getElementById('lvlOpts');
 lvlBox.innerHTML=LEVELS.map((l,i)=>`<button class="opt${i===0?' sel':''}" data-l="${i}"><span>${l[0]}${l[2]?`<small>+ ${dur(l[2])}</small>`:''}</span><span class="p">${l[1]?'+'+l[1]+' kr.':''}</span></button>`).join('');
 lvlBox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{lvlBox.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');st.lvl=+b.dataset.l;upd()});
+document.querySelectorAll('#remOpts .opt').forEach(b=>b.onclick=()=>{document.querySelectorAll('#remOpts .opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');st.rem=+b.dataset.r;upd()});
 
-function fmtWhen(){if(!st.date)return'–';return st.date.toLocaleDateString('da-DK',{weekday:'short',day:'numeric',month:'short'})+(st.time?' kl. '+st.time:'')}
 function upd(){
-  document.getElementById('sSvc').textContent=st.svc?st.svc[0]:'–';
+  const s=svc();
+  document.getElementById('remBox').hidden=!(s&&s.rem);
+  document.getElementById('lvlBox').hidden=!!(s&&!s.lvl);
+  document.getElementById('sRemRow').hidden=!(s&&s.rem);
+  document.getElementById('sLvlRow').hidden=!!(s&&!s.lvl);
+  document.getElementById('sSvc').textContent=svcName();
+  document.getElementById('sRem').textContent=st.rem?'Ja':'Nej';
   document.getElementById('sLvl').textContent=LEVELS[st.lvl][0].replace('Intet design','Intet');
-  document.getElementById('sDur').textContent=st.svc?'ca. '+dur(st.svc[2]+LEVELS[st.lvl][2]):'–';
-  document.getElementById('sWhen').textContent=fmtWhen();
-  document.getElementById('sTot').textContent=kr((st.svc?st.svc[1]:0)+LEVELS[st.lvl][1]);
+  document.getElementById('sDur').textContent=s?'ca. '+dur(realMin()):'–';
+  document.getElementById('sTot').textContent=kr(total());
 }
-// ===== Ledige tider med skjult buffer =====
-// Hver booking optager behandlingstid + CONFIG.bufferMin i Kates kalender.
-// Kunden ser kun sin egen behandlingstid – bufferen vises aldrig.
-const toMin=s=>{const[a,b]=s.split(':');return +a*60+ +b}, toHHMM=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
-// demo: pseudo-bookinger pr. dag (start, varighed i min) – erstattes af Kates kalender
-function bookingsFor(d){const s=d.getDate()*7+d.getMonth()*3,o=[];[[480,105],[630,90],[780,150],[900,45]].forEach((b,i)=>{if((s+i*5)%3===0)o.push(b)});return o}
-function freeTimes(d,dur){
-  const hrs=CONFIG.hours[d.getDay()]; if(!hrs)return [];
-  const B=CONFIG.bufferMin,start=toMin(hrs[0]),end=toMin(hrs[1]);
-  const blocked=bookingsFor(d).map(([s,l])=>[s,s+l+B]); // eksisterende kunde + buffer
-  const out=[];
-  for(let t=start;t+dur<=end;t+=CONFIG.step){
-    const a=t,b=t+dur+B; // ny kunde + buffer må ikke ramme næste kunde
-    if(blocked.every(([s,e])=>b<=s||a>=e))out.push(toHHMM(t));
-  }
-  return out;
+
+/* Cal.com embed */
+(function(C,A,L){let p=function(a,ar){a.q.push(ar)};let d=C.document;C.Cal=C.Cal||function(){let cal=C.Cal;let ar=arguments;if(!cal.loaded){cal.ns={};cal.q=cal.q||[];d.head.appendChild(d.createElement("script")).src=A;cal.loaded=true}if(ar[0]===L){const api=function(){p(api,arguments)};const namespace=ar[1];api.q=api.q||[];if(typeof namespace==="string"){cal.ns[namespace]=cal.ns[namespace]||api;p(cal.ns[namespace],ar);p(cal,["initNamespace",namespace])}else p(cal,ar);return}p(cal,ar)}})(window,"https://app.cal.com/embed/embed.js","init");
+let calN=0;
+function openCal(){
+  const s=svc(), cfg={layout:"month_view",duration:String(calMin())};
+  if(s.items.length>1)cfg.laengde=s.items[st.i][0];
+  if(s.lvl)cfg.design=LEVELS[st.lvl][0];
+  if(s.rem)cfg.aftagning=st.rem?REMOVAL.yes:REMOVAL.no;
+  const q=new URLSearchParams(cfg).toString();
+  document.getElementById('calDirect').href=`https://cal.com/${CAL_USER}/${s.slug}?${q}`;
+  document.getElementById('bsum').innerHTML=`<b>${svcName()}</b>${s.rem&&st.rem?' · aftagning':''}${s.lvl&&st.lvl?' · '+LEVELS[st.lvl][0]:''} · ca. ${dur(realMin())} · ${kr(total())}`;
+  const el=document.getElementById('cal-embed');
+  el.innerHTML='<p class="cal-load">Henter ledige tider …</p>';
+  const ns="nbk"+(++calN);
+  Cal("init",ns,{origin:"https://cal.com"});
+  Cal.ns[ns]("ui",{theme:"light",hideEventTypeDetails:false,layout:"month_view",cssVarsPerTheme:{light:{"cal-brand":"#5a4135"}}});
+  Cal.ns[ns]("inline",{elementOrSelector:"#cal-embed",calLink:`${CAL_USER}/${s.slug}`,config:cfg});
+  setTimeout(()=>{const p=el.querySelector('.cal-load');if(p&&!el.querySelector('iframe'))p.innerHTML='Kalenderen kunne ikke hentes. <a href="'+document.getElementById('calDirect').href+'" target="_blank" rel="noopener">Åbn bookingen her</a>.'},12000);
 }
-const curDur=()=>st.svc?st.svc[2]+LEVELS[st.lvl][2]:60;
-function renderCal(){
-  const v=st.view,y=v.getFullYear(),m=v.getMonth();
-  document.getElementById('monthLbl').textContent=v.toLocaleDateString('da-DK',{month:'long',year:'numeric'});
-  const first=(new Date(y,m,1).getDay()+6)%7, days=new Date(y,m+1,0).getDate();
-  let h=['Man','Tir','Ons','Tor','Fre','Lør','Søn'].map(d=>`<div class="dn">${d}</div>`).join('');
-  for(let i=0;i<first;i++)h+='<div></div>';
-  const max=new Date(CONFIG.firstBookable);max.setMonth(max.getMonth()+CONFIG.monthsAhead);
-  for(let d=1;d<=days;d++){
-    const dt=new Date(y,m,d);
-    const ok=dt>=CONFIG.firstBookable&&dt<=max&&CONFIG.hours[dt.getDay()]&&freeTimes(dt,curDur()).length>0;
-    const sel=st.date&&dt.toDateString()===st.date.toDateString();
-    h+=`<button ${ok?'':'disabled'} class="${sel?'sel':''}" data-d="${d}">${d}</button>`;
-  }
-  const c=document.getElementById('cal');c.innerHTML=h;
-  c.querySelectorAll('button:not(:disabled)').forEach(b=>b.onclick=()=>{st.date=new Date(y,m,+b.dataset.d);st.time=null;renderCal();renderTimes();upd()});
-}
-function renderTimes(){
-  const t=document.getElementById('times');
-  if(!st.date){t.innerHTML='';return}
-  const ft=freeTimes(st.date,curDur());
-  t.innerHTML=ft.length?ft.map(s=>`<button class="${st.time===s?'sel':''}">${s}</button>`).join(''):'<p style="grid-column:1/-1;color:var(--mocha);font-size:.9rem">Ingen ledige tider denne dag.</p>';
-  t.querySelectorAll('button:not(:disabled)').forEach(b=>b.onclick=()=>{st.time=b.textContent;renderTimes();upd()});
-}
-function shiftMonth(n){const v=new Date(st.view);v.setMonth(v.getMonth()+n);const min=new Date(CONFIG.firstBookable.getFullYear(),CONFIG.firstBookable.getMonth(),1);if(v<min)return;st.view=v;renderCal()}
 function go(n){
-  const cur=+document.querySelector('.bstep.on').dataset.step;
-  if(n>cur){
-    if(cur===1&&!st.svc){document.getElementById('err1').textContent='Vælg venligst en behandling.';return}
-    if(cur===2&&!(st.date&&st.time)){document.getElementById('err2').textContent='Vælg venligst en dato og et tidspunkt.';return}
-    if(cur===3){const f=document.getElementById('fm');if(!f.reportValidity()){document.getElementById('err3').textContent='Udfyld venligst navn, telefon og e-mail, og accepter betingelserne.';return}
-      document.getElementById('dnName').textContent=document.getElementById('nm').value.split(' ')[0];
-      document.getElementById('dnWhen').textContent=fmtWhen();}
-  }
+  if(n===2&&!svc()){document.getElementById('err1').textContent='Vælg venligst en behandling.';return}
   document.querySelectorAll('.err').forEach(e=>e.textContent='');
-  document.querySelectorAll('.bstep').forEach(s=>s.classList.toggle('on',+s.dataset.step===n));
-  document.querySelectorAll('.steps div').forEach((s,i)=>s.classList.toggle('on',i<n));
-  if(n===2){renderCal();renderTimes()}
+  document.querySelectorAll('.bstep').forEach(x=>x.classList.toggle('on',+x.dataset.step===n));
+  document.querySelectorAll('.steps div').forEach((x,i)=>x.classList.toggle('on',i<n));
+  document.getElementById('booker').classList.toggle('wide',n===2);
+  if(n===2){openCal();document.getElementById('booking').scrollIntoView({behavior:'smooth'})}
 }
-function resetBooking(){st.svc=null;st.lvl=0;st.date=null;st.time=null;document.getElementById('fm').reset();svcBox.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));lvlBox.querySelectorAll('.opt').forEach((x,i)=>x.classList.toggle('sel',i===0));upd();go(1)}
 upd();
 
 /* galleri fra posts.json – max 4 pr. level */
@@ -677,8 +633,6 @@ function closeTerms(){document.getElementById('terms').classList.remove('on')}
 /* gavekort */
 document.querySelectorAll('#amts button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#amts button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('gcAmt').textContent=b.textContent});
 function giftReq(){document.getElementById('giftmsg').textContent='Skriv til booking@nailsbykate.dk eller på Instagram med beløb og navn på modtageren – så laver jeg gavekortet til dig.'}
-/* upload preview */
-document.getElementById('up').onchange=e=>{const f=e.target.files[0],im=document.getElementById('upPrev');if(!f){im.style.display='none';return}im.src=URL.createObjectURL(f);im.style.display='block'};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.getElementById('lb').classList.remove('on');closeTerms()}});
 /* reveal */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});

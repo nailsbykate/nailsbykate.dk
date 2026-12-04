@@ -12,12 +12,11 @@ Læs `OVERBLIK.md` for priser, tider, betingelser og beslutninger om siden.
 ## Hvor ting står i index.html
 - Priser på kortene: sektionen `id="behandlinger"`.
 - Design levels (pris + beskrivelse): `<div class="lv">` og `const LV=` i scriptet.
-- Booking – behandlinger, priser og varighed i minutter: `const SERVICES=` og `const LEVELS=` (pris, minutter).
-- Arbejdstid pr. ugedag (`hours`) og skjult pause mellem kunder: `const CONFIG=`. Skal svare til Cal.com.
+- Booking – behandlinger, priser, Cal.com-slug, behandlingstid og varigheder i Cal.com: `const SERVICES=`, `const LEVELS=` og `const REMOVAL=`. Ændres en pris eller tid, skal det også rettes i Cal.com (app.cal.com).
 - Betingelser: `<div class="terms" id="terms">`.
 - Praktisk / spørgsmål: sektionen `id="info"`.
 - Banner øverst: `<div class="notice">`.
-- Booking: online booking er midlertidigt lukket. Sektionen `id="booking"` viser boksen `class="closed"` (Instagram + booking@nailsbykate.dk). Selve bookingflowet ligger skjult i `<div class="booker" hidden>` og skal først åbnes, når Cal.com er koblet på.
+- Booking: trin 1 vælger behandling/aftagning/design på siden, trin 2 viser Kates Cal.com-kalender (inline embed) med den rigtige varighed og forudfyldte svar. Arbejdstider, pauser og ledige tider styres i Cal.com.
 
 ## Regler
 - Rør ikke `CNAME` og `.nojekyll`.
