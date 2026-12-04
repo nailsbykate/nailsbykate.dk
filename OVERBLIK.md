@@ -5,7 +5,7 @@ Opsamling fra opbygningen af hjemmesiden (nov.–dec. 2026). Læs denne fil samm
 ## Forretningen
 - Kate Hviid Andreasen, negletekniker i 7400 Herning. Selvlært. Bruger Kandii-produkter.
 - Instagram: @nails_.by._kate
-- Tager nye kunder ind fra januar 2027. Arbejder hverdage ca. kl. 8–17.
+- Tager nye kunder ind fra januar 2027. Tilbyder tider alle ugens dage kl. 9–18 (sat i Cal.com, dec. 2026).
 - Betaling: kun kontant (fra januar).
 - Mail: booking@nailsbykate.dk (Simply.com – webmail: simply.com/webmail).
 - Domæne og mail: nailsbykate.dk hos Simply.com. Hjemmesiden kører på GitHub Pages (repo nailsbykate/nailsbykate.dk).
