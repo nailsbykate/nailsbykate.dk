@@ -138,7 +138,9 @@ function pris(slug, svar) {
 }
 
 function ren(b) {
-  const r = b.bookingFieldsResponses || b.responses || {};
+  const r0 = b.bookingFieldsResponses || b.responses || {};
+  const r = {};
+  for (const [k, v] of Object.entries(r0)) r[k.toLowerCase()] = v; // Cal.com kan gemme felterne med stort begyndelsesbogstav
   const a = (b.attendees || [])[0] || {};
   const slug = (b.eventType && b.eventType.slug) || "";
   const svar = { laengde: str(r.laengde), design: str(r.design), aftagning: str(r.aftagning) };
@@ -153,7 +155,7 @@ function ren(b) {
     behandling: (PRIS[slug] && PRIS[slug].navn) || b.title || "Booking",
     navn: str(r.name) || a.name || "",
     mail: str(r.email) || a.email || "",
-    tlf: str(r.attendeePhoneNumber || r.telefon || r.phone) || a.phoneNumber || "",
+    tlf: str(r.attendeephonenumber || r.telefon || r.phone) || a.phoneNumber || "",
     ...svar,
     note: str(r.notes),
     andet: Object.entries(r)
@@ -162,7 +164,7 @@ function ren(b) {
     pris: pris(slug, svar),
   };
 }
-const KENDTE = new Set(["name", "email", "attendeePhoneNumber", "telefon", "phone", "notes", "guests", "location", "rescheduleReason", "laengde", "design", "aftagning", "betingelser"]);
+const KENDTE = new Set(["name", "email", "displayemail", "attendeephonenumber", "telefon", "phone", "notes", "guests", "location", "reschedulereason", "laengde", "design", "aftagning", "betingelser"]);
 const str = (v) => (v == null ? "" : typeof v === "object" ? (v.value ?? v.label ?? JSON.stringify(v)) : String(v));
 
 async function bookinger(env) {
