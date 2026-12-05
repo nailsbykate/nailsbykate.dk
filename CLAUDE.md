@@ -7,6 +7,7 @@ Læs `OVERBLIK.md` for priser, tider, betingelser og beslutninger om siden.
 ## Filer
 - `index.html` – hele siden (tekst, priser, booking, betingelser, stil og script i én fil).
 - `posts.json` – galleriet. Nyeste først. `level` er "I", "II", "III", "IIII" eller `null` (vises under "Flere sæt"). Siden viser selv maks 4 pr. level med "Se flere".
+- `oversigt/` – Kates private bookingoversigt (Cloudflare Worker, bygges automatisk fra denne mappe ved push). Beskyttet af Cloudflare Access (login med kode på mail). Priserne i `oversigt/src/index.js` (`PRIS`, `DESIGN`, `AFTAGNING_PRIS`) skal rettes, når priserne på siden ændres. Ingen nøgler i koden – Cal.com-nøglen ligger som hemmelighed i Cloudflare.
 - `img/` – billeder. `forside.jpg` er forsidebilledet, `kate.jpg` er billedet i "Om mig".
 
 ## Hvor ting står i index.html

@@ -1,0 +1,10 @@
+{
+  // Kates bookingoversigt (Cloudflare Worker). Beskyttet af Cloudflare Access.
+  // Hemmeligheder sættes i Cloudflare, aldrig her: CAL_API_KEY.
+  // TEAM_DOMAIN og POLICY_AUD sættes som variabler i Cloudflare (Settings → Variables).
+  "name": "nailsbykate-oversigt",
+  "main": "src/index.js",
+  "compatibility_date": "2025-06-01",
+  "workers_dev": true,
+  "keep_vars": true
+}
