@@ -169,11 +169,16 @@ const str = (v) => (v == null ? "" : typeof v === "object" ? (v.value ?? v.label
 
 async function bookinger(env) {
   const nu = new Date();
-  const maanedStart = new Date(Date.UTC(nu.getUTCFullYear(), nu.getUTCMonth(), 1)).toISOString();
-  const [kommende, tidligere] = await Promise.all([
-    hent(env, { status: "upcoming" }),
-    hent(env, { status: "past", afterStart: maanedStart }),
-  ]);
+  const alleTidligere = async () => {
+    const L = [];
+    for (let side = 0; side < 10; side++) {
+      const d = await hent(env, { status: "past", sortStart: "desc", skip: String(side * 100) });
+      L.push(...d);
+      if (d.length < 100) break;
+    }
+    return L;
+  };
+  const [kommende, tidligere] = await Promise.all([hent(env, { status: "upcoming" }), alleTidligere()]);
   const ok = (b) => !/cancel|reject/i.test(b.status || "");
   return { hentet: nu.toISOString(), kommende: kommende.filter(ok).map(ren), tidligere: tidligere.filter(ok).map(ren) };
 }
@@ -191,11 +196,11 @@ const HTML = `<!doctype html><html lang="da"><head><meta charset="utf-8">
 header{background:var(--cocoa);color:var(--white);padding:18px 18px 14px;padding-top:max(18px,env(safe-area-inset-top))}
 header h1{font:600 28px/1.1 var(--serif);margin:0}header p{margin:4px 0 0;font-size:13px;opacity:.8}
 main{max-width:760px;margin:0 auto;padding:14px}
-.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}@media(min-width:620px){.kpi{grid-template-columns:repeat(4,1fr)}}
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}@media(min-width:620px){.kpi{grid-template-columns:repeat(3,1fr)}}
 .k{background:var(--white);border:1px solid var(--linen);border-radius:14px;padding:10px 12px}.k small{color:var(--mocha);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .k b{display:block;font:500 24px/1.2 var(--sans);color:var(--cocoa)}.k span{font-size:13px;color:var(--mocha)}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.links a{flex:1;min-width:140px;text-align:center;background:var(--white);border:1px solid var(--linen);border-radius:999px;padding:9px 12px;color:var(--cocoa);text-decoration:none;font-weight:500;font-size:14px}
-.tabs{display:flex;gap:6px;margin:0 0 12px}.tabs button{flex:1;border:1px solid var(--linen);background:var(--white);color:var(--cocoa);border-radius:999px;padding:8px;font:500 14px var(--sans)}.tabs button[aria-pressed=true]{background:var(--cocoa);color:var(--white);border-color:var(--cocoa)}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:0 0 12px}@media(min-width:620px){.tabs{grid-template-columns:repeat(4,1fr)}}.tabs button{flex:1;border:1px solid var(--linen);background:var(--white);color:var(--cocoa);border-radius:999px;padding:8px;font:500 14px var(--sans)}.tabs button[aria-pressed=true]{background:var(--cocoa);color:var(--white);border-color:var(--cocoa)}
 h2{font:600 21px/1.2 var(--serif);font-variant-numeric:lining-nums;color:var(--cocoa);margin:18px 2px 8px;display:flex;justify-content:space-between;align-items:baseline}h2 span{font:400 13px var(--sans);color:var(--mocha)}
 .b{background:var(--white);border:1px solid var(--linen);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .top{display:flex;justify-content:space-between;gap:10px}.tid{font-weight:500;color:var(--cocoa)}.pr{font-weight:500;white-space:nowrap}
@@ -208,7 +213,8 @@ footer{text-align:center;color:var(--mocha);font-size:12px;padding:20px 10px 40p
 <main>
 <div class="kpi" id="kpi"></div>
 <div class="links"><a href="https://app.cal.com/bookings/upcoming" target="_blank" rel="noopener">Åbn Cal.com</a><a href="https://app.cal.com/availability" target="_blank" rel="noopener">Ret arbejdstider og fridage</a></div>
-<div class="tabs"><button type="button" data-v="kommende" aria-pressed="true">Kommende</button><button type="button" data-v="tidligere" aria-pressed="false">Tidligere denne måned</button></div>
+<div class="tabs"><button type="button" data-v="kommende" aria-pressed="true">Kommende</button><button type="button" data-v="tidligere" aria-pressed="false">Historik</button><button type="button" data-v="kunder" aria-pressed="false">Kunder</button><button type="button" data-v="opfyld" aria-pressed="false">Opfyldning</button></div>
+<input id="sog" type="search" placeholder="Søg på navn, telefon eller mail" autocomplete="off" style="width:100%;font:inherit;padding:10px 14px;border:1px solid var(--linen);border-radius:999px;background:var(--white);margin:0 0 6px">
 <div id="liste"><p class="tom">Henter bookinger …</p></div>
 </main>
 <footer>Kun du kan se denne side. Opdateres hver gang du åbner den – træk ned eller tryk <a href="/" style="color:inherit">her</a> for at opdatere.</footer>
@@ -225,14 +231,50 @@ function sum(L){return L.reduce((a,b)=>a+(b.pris||0),0)}
 function kpi(){const i=dk(new Date()),us=ugeStart(),ue=ugeSlut(),m=i.slice(0,7);const alle=[...D.tidligere,...D.kommende];
  const idag=D.kommende.filter(b=>dk(b.start)===i),uge=alle.filter(b=>{const d=dk(b.start);return d>=us&&d<=ue}),mdr=alle.filter(b=>dk(b.start).slice(0,7)===m);
  const k=(t,v,s)=>'<div class="k"><small>'+t+'</small><b>'+v+'</b><span>'+s+'</span></div>';
- document.getElementById('kpi').innerHTML=k('I dag',idag.length,idag.length?'første kl. '+kl(idag[0].start):'ingen kunder')+k('Denne uge',uge.length+' kunder',kr(sum(uge)))+k('Denne måned',kr(sum(mdr)),mdr.length+' kunder')+k('Kommende i alt',D.kommende.length,kr(sum(D.kommende)));}
+ document.getElementById('kpi').innerHTML=k('I dag',idag.length,idag.length?'første kl. '+kl(idag[0].start):'ingen kunder')+k('Denne uge',uge.length+' kunder',kr(sum(uge)))+k('Denne måned',kr(sum(mdr)),mdr.length+' kunder')+k('Kommende i alt',D.kommende.length,kr(sum(D.kommende)))
+ +k('Kunder i alt',new Set(alle.map(b=>(b.mail||b.tlf||b.navn||b.uid).toLowerCase())).size,'unikke kunder')
+ +k('Bookinger i alt',alle.length,kr(sum(alle))+' · '+D.tidligere.length+' afholdt');}
 function kort(b){const det=[b.laengde,b.design&&b.design!=='Intet design'?b.design:'',/^ja/i.test(b.aftagning)?'med aftagning':''].filter(Boolean).join(' · ');
- return '<div class="b"><div class="top"><div class="tid">'+kl(b.start)+'–'+kl(b.slut)+'</div><div class="pr">'+(b.pris==null?'<span style="color:var(--mocha);font-weight:400">pris ukendt</span>':kr(b.pris))+'</div></div><div class="nv">'+esc(b.navn||'Ukendt')+'</div><div class="det">'+esc(b.behandling)+(det?' · '+esc(det):'')+'</div>'+(b.note?'<div class="note">'+esc(b.note)+'</div>':'')+((b.andet||[]).length?'<div class="det">'+b.andet.map(a=>esc(a[0])+': '+esc(a[1])).join(' · ')+'</div>':'')+
+ return '<div class="b"><div class="top"><div class="tid">'+(vis!=='kommende'?esc(new Date(b.start).toLocaleDateString('da-DK',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Copenhagen'}))+' · ':'')+kl(b.start)+'–'+kl(b.slut)+'</div><div class="pr">'+(b.pris==null?'<span style="color:var(--mocha);font-weight:400">pris ukendt</span>':kr(b.pris))+'</div></div><div class="nv">'+esc(b.navn||'Ukendt')+'</div><div class="det">'+esc(b.behandling)+(det?' · '+esc(det):'')+'</div>'+(b.note?'<div class="note">'+esc(b.note)+'</div>':'')+((b.andet||[]).length?'<div class="det">'+b.andet.map(a=>esc(a[0])+': '+esc(a[1])).join(' · ')+'</div>':'')+
  '<div class="act">'+(b.tlf?'<a href="tel:'+esc(b.tlf)+'">Ring '+esc(b.tlf)+'</a><a href="sms:'+esc(b.tlf)+'">SMS</a>':'')+(b.mail?'<a href="mailto:'+esc(b.mail)+'">Mail</a>':'')+(vis==='kommende'?'<button type="button" data-flyt="'+esc(b.uid)+'">Flyt tid</button><button type="button" data-aflys="'+esc(b.uid)+'">Aflys</button>':'')+'</div>'+(b.booket?'<div class="bk">Booket '+esc(new Date(b.booket).toLocaleDateString('da-DK',{day:'numeric',month:'short'}))+'</div>':'')+'<div class="panel" id="p-'+esc(b.uid)+'"></div></div>';}
-function liste(){const L=vis==='kommende'?D.kommende:[...D.tidligere].reverse();const el=document.getElementById('liste');
- if(!L.length){el.innerHTML='<p class="tom">'+(vis==='kommende'?'Ingen kommende bookinger.':'Ingen tidligere bookinger denne måned.')+'</p>';return}
- const G=[];L.forEach(b=>{const d=dk(b.start);let g=G.find(x=>x.d===d);if(!g)G.push(g={d,s:b.start,L:[]});g.L.push(b)});
- el.innerHTML=G.map(g=>'<h2>'+esc(dag(g.s).replace(/^./,c=>c.toUpperCase()))+'<span>'+g.L.length+' · '+kr(sum(g.L))+'</span></h2>'+g.L.map(kort).join('')).join('');}
+function liste(){const q=(document.getElementById('sog').value||'').trim().toLowerCase();
+ if(vis==='kunder')return visKunder(document.getElementById('liste'),q);
+ if(vis==='opfyld')return visOpfyld(document.getElementById('liste'),q);
+ let L=vis==='kommende'?D.kommende:[...D.tidligere].sort((a,b)=>b.start.localeCompare(a.start));
+ if(q)L=L.filter(b=>[b.navn,b.tlf,b.mail].join(' ').toLowerCase().includes(q));
+ const el=document.getElementById('liste');
+ if(!L.length){el.innerHTML='<p class="tom">'+(q?'Ingen bookinger matcher søgningen.':vis==='kommende'?'Ingen kommende bookinger.':'Ingen tidligere bookinger endnu.')+'</p>';return}
+ const hist=vis!=='kommende';const key=b=>hist?dk(b.start).slice(0,7):dk(b.start);
+ const titel=g=>hist?new Date(g.s).toLocaleDateString('da-DK',{month:'long',year:'numeric',timeZone:'Europe/Copenhagen'}):dag(g.s);
+ const G=[];L.forEach(b=>{const d=key(b);let g=G.find(x=>x.d===d);if(!g)G.push(g={d,s:b.start,L:[]});g.L.push(b)});
+ el.innerHTML=(q?'<p class="msg" style="margin:6px 2px">'+L.length+' bookinger · '+kr(sum(L))+'</p>':'')+G.map(g=>'<h2>'+esc(titel(g).replace(/^./,c=>c.toUpperCase()))+'<span>'+g.L.length+' · '+kr(sum(g.L))+'</span></h2>'+g.L.map(kort).join('')).join('');}
+const nøgle=b=>(b.mail||b.tlf||b.navn||b.uid).toLowerCase();
+const fornavn=n=>String(n||'').trim().split(/ +/)[0]||'';
+const dage=d=>Math.floor((Date.now()-new Date(d))/864e5);
+function kunder(){const M=new Map();
+ D.tidligere.forEach(b=>{const k=nøgle(b);if(!M.has(k))M.set(k,{k,navn:b.navn,tlf:b.tlf,mail:b.mail,bes:[],kom:[]});const c=M.get(k);c.bes.push(b);if(!c.tlf&&b.tlf)c.tlf=b.tlf});
+ D.kommende.forEach(b=>{const k=nøgle(b);if(!M.has(k))M.set(k,{k,navn:b.navn,tlf:b.tlf,mail:b.mail,bes:[],kom:[]});M.get(k).kom.push(b)});
+ return [...M.values()].map(c=>{c.bes.sort((a,b)=>b.start.localeCompare(a.start));c.sidst=c.bes[0];c.naeste=c.kom.sort((a,b)=>a.start.localeCompare(b.start))[0];c.brugt=sum(c.bes);
+  const T={};c.bes.forEach(b=>{const t=b.behandling+(b.design&&b.design!=='Intet design'?' · '+b.design:'');T[t]=(T[t]||0)+1});c.typisk=Object.entries(T).sort((a,b)=>b[1]-a[1])[0];return c});}
+function mailLink(c,emne,tekst){return c.mail?'<a href="mailto:'+esc(c.mail)+'?subject='+encodeURIComponent(emne)+'&body='+encodeURIComponent(tekst)+'">Send påmindelse</a>':''}
+function kundeKort(c,ekstra){const n=c.bes.length;
+ return '<div class="b"><div class="top"><div class="nv" style="margin:0">'+esc(c.navn||'Ukendt')+'</div><div class="pr">'+kr(c.brugt)+'</div></div>'+
+ '<div class="det">'+n+(n===1?' besøg':' besøg')+(c.sidst?' · sidst '+esc(new Date(c.sidst.start).toLocaleDateString('da-DK',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Copenhagen'}))+' ('+dage(c.sidst.start)+' dage siden)':'')+(c.naeste?' · næste '+esc(dag(c.naeste.start))+' kl. '+kl(c.naeste.start):'')+'</div>'+
+ (c.typisk?'<div class="det">Typisk: '+esc(c.typisk[0])+'</div>':'')+
+ '<div class="act">'+(ekstra||'')+(c.tlf?'<a href="tel:'+esc(c.tlf)+'">Ring '+esc(c.tlf)+'</a>':'')+(c.mail?'<a href="mailto:'+esc(c.mail)+'">Mail</a>':'')+(n?'<button type="button" data-kunde="'+esc(c.k)+'">Vis besøg</button>':'')+'</div>'+
+ '<div class="panel" id="kb-'+esc(c.k)+'"></div></div>'}
+function visKunder(el,q){let K=kunder();if(q)K=K.filter(c=>[c.navn,c.tlf,c.mail].join(' ').toLowerCase().includes(q));
+ K.sort((a,b)=>(b.sidst?b.sidst.start:'').localeCompare(a.sidst?a.sidst.start:''));
+ el.innerHTML=K.length?'<h2>Kunder<span>'+K.length+' · '+kr(K.reduce((a,c)=>a+c.brugt,0))+'</span></h2>'+K.map(c=>kundeKort(c)).join(''):'<p class="tom">Ingen kunder fundet.</p>'}
+function visOpfyld(el,q){let K=kunder().filter(c=>!c.naeste&&c.sidst);if(q)K=K.filter(c=>[c.navn,c.tlf,c.mail].join(' ').toLowerCase().includes(q));
+ const klar=K.filter(c=>/forlængelse|forstærkning|opfyldning/i.test(c.sidst.behandling)&&dage(c.sidst.start)>=18&&dage(c.sidst.start)<=56).sort((a,b)=>dage(b.sidst.start)-dage(a.sidst.start));
+ const væk=K.filter(c=>dage(c.sidst.start)>56).sort((a,b)=>dage(a.sidst.start)-dage(b.sidst.start));
+ const t1=c=>'Hej '+fornavn(c.navn)+'!'+String.fromCharCode(10,10)+'Det er ved at være tid til opfyldning af dine negle 💅 Du kan booke en tid her: https://nailsbykate.dk/#booking'+String.fromCharCode(10,10)+'Kærlig hilsen'+String.fromCharCode(10)+'Kate';
+ const t2=c=>'Hej '+fornavn(c.navn)+'!'+String.fromCharCode(10,10)+'Det er længe siden, du har været forbi – jeg savner dig i stolen 💅 Du kan booke en tid her: https://nailsbykate.dk/#booking'+String.fromCharCode(10,10)+'Kærlig hilsen'+String.fromCharCode(10)+'Kate';
+ const kort=(c,t,emne)=>kundeKort(c,mailLink(c,emne,t(c)));
+ el.innerHTML='<h2>Klar til opfyldning<span>'+klar.length+'</span></h2><p class="msg" style="margin:0 2px 8px">Kunder med forlængelse, forstærkning eller opfyldning for 3–8 uger siden, som ikke har booket igen.</p>'+(klar.map(c=>kort(c,t1,'Tid til opfyldning 💅')).join('')||'<p class="tom">Ingen lige nu.</p>')+
+ '<h2>Ikke set i over 8 uger<span>'+væk.length+'</span></h2>'+(væk.map(c=>kort(c,t2,'Jeg savner dig 💅')).join('')||'<p class="tom">Ingen.</p>')}
+document.getElementById('sog').addEventListener('input',()=>{if(D)liste()});
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vis=b.dataset.v;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));liste()});
 async function hent(){try{const r=await fetch('/api/bookinger',{cache:'no-store',credentials:'same-origin'});const d=await r.json();if(!r.ok||d.fejl)throw new Error(d.fejl||('Fejl '+r.status));D=d;
  document.getElementById('hentet').textContent='Opdateret kl. '+kl(d.hentet);kpi();liste()}
@@ -243,6 +285,8 @@ async function tider(u){const b=find(u),P=document.getElementById('p-'+u),dato=P
  try{const j=await fetch('/api/ledige?'+new URLSearchParams({dato,eventTypeId:b.eventTypeId||'',min:b.min||''}),{credentials:'same-origin'}).then(r=>r.json());if(j.fejl)throw new Error(j.fejl);
  S.innerHTML=j.tider.length?j.tider.map(t=>'<button type="button" data-ny="'+esc(t)+'">'+kl(t)+'</button>').join(''):'<span class="msg">Ingen ledige tider den dag.</span>'}catch(e){S.innerHTML='<span class="msg">Kunne ikke hente tider: '+esc(e.message)+'</span>'}}
 document.getElementById('liste').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.kunde){const P=document.getElementById('kb-'+t.dataset.kunde);if(P.innerHTML){P.innerHTML='';t.textContent='Vis besøg';return}const c=kunder().find(x=>x.k===t.dataset.kunde);
+  P.innerHTML=c.bes.map(b=>'<div class="det">'+esc(new Date(b.start).toLocaleDateString('da-DK',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Copenhagen'}))+' · '+esc([b.behandling,b.laengde,b.design&&b.design!=='Intet design'?b.design:'',/^ja/i.test(b.aftagning)?'aftagning':''].filter(Boolean).join(' · '))+' · '+kr(b.pris)+'</div>').join('');t.textContent='Skjul besøg';return}
  if(t.dataset.flyt){const u=t.dataset.flyt,P=document.getElementById('p-'+u);if(P.innerHTML){P.innerHTML='';return}const b=find(u);
   if(!b.eventTypeId){P.innerHTML='<p class="msg">Denne booking kan kun flyttes i Cal.com.</p>';return}
   P.innerHTML='<label class="msg">Vælg ny dato <input type="date" min="'+dk(new Date())+'" value="'+dk(b.start)+'"></label><div class="slots"></div>';P.querySelector('input').addEventListener('change',()=>tider(u));tider(u);return}
