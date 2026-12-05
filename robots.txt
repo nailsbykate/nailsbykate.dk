@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /oversigt/
+Disallow: /login
+
+Sitemap: https://nailsbykate.dk/sitemap.xml
