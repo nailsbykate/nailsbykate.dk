@@ -130,8 +130,8 @@ async function ledige(env, q) {
 function pris(slug, svar) {
   const p = PRIS[slug];
   if (!p) return null;
-  let kr = p.fast ?? (svar.laengde && p.items[svar.laengde]);
-  if (kr == null) return null;
+  let kr = p.fast != null ? p.fast : p.items[svar.laengde];
+  if (typeof kr !== "number") return null;
   kr += DESIGN[svar.design] || 0;
   if (/^ja/i.test(svar.aftagning || "")) kr += AFTAGNING_PRIS;
   return kr;
@@ -156,9 +156,13 @@ function ren(b) {
     tlf: str(r.attendeePhoneNumber || r.telefon || r.phone) || a.phoneNumber || "",
     ...svar,
     note: str(r.notes),
+    andet: Object.entries(r)
+      .filter(([k, v]) => !KENDTE.has(k) && v != null && v !== "" && !(Array.isArray(v) && !v.length))
+      .map(([k, v]) => [k, Array.isArray(v) ? v.map(str).join(", ") : str(v)]),
     pris: pris(slug, svar),
   };
 }
+const KENDTE = new Set(["name", "email", "attendeePhoneNumber", "telefon", "phone", "notes", "guests", "location", "rescheduleReason", "laengde", "design", "aftagning", "betingelser"]);
 const str = (v) => (v == null ? "" : typeof v === "object" ? (v.value ?? v.label ?? JSON.stringify(v)) : String(v));
 
 async function bookinger(env) {
@@ -187,10 +191,10 @@ header h1{font:600 28px/1.1 var(--serif);margin:0}header p{margin:4px 0 0;font-s
 main{max-width:760px;margin:0 auto;padding:14px}
 .kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}@media(min-width:620px){.kpi{grid-template-columns:repeat(4,1fr)}}
 .k{background:var(--white);border:1px solid var(--linen);border-radius:14px;padding:10px 12px}.k small{color:var(--mocha);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
-.k b{display:block;font:600 26px/1.15 var(--serif);color:var(--cocoa)}.k span{font-size:13px;color:var(--mocha)}
+.k b{display:block;font:500 24px/1.2 var(--sans);color:var(--cocoa)}.k span{font-size:13px;color:var(--mocha)}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.links a{flex:1;min-width:140px;text-align:center;background:var(--white);border:1px solid var(--linen);border-radius:999px;padding:9px 12px;color:var(--cocoa);text-decoration:none;font-weight:500;font-size:14px}
 .tabs{display:flex;gap:6px;margin:0 0 12px}.tabs button{flex:1;border:1px solid var(--linen);background:var(--white);color:var(--cocoa);border-radius:999px;padding:8px;font:500 14px var(--sans)}.tabs button[aria-pressed=true]{background:var(--cocoa);color:var(--white);border-color:var(--cocoa)}
-h2{font:600 21px/1.2 var(--serif);color:var(--cocoa);margin:18px 2px 8px;display:flex;justify-content:space-between;align-items:baseline}h2 span{font:400 13px var(--sans);color:var(--mocha)}
+h2{font:600 21px/1.2 var(--serif);font-variant-numeric:lining-nums;color:var(--cocoa);margin:18px 2px 8px;display:flex;justify-content:space-between;align-items:baseline}h2 span{font:400 13px var(--sans);color:var(--mocha)}
 .b{background:var(--white);border:1px solid var(--linen);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .top{display:flex;justify-content:space-between;gap:10px}.tid{font-weight:500;color:var(--cocoa)}.pr{font-weight:500;white-space:nowrap}
 .nv{font-size:17px;font-weight:500;margin-top:2px}.det{color:var(--mocha);font-size:14px}.note{font-size:14px;margin-top:4px;font-style:italic}
@@ -221,7 +225,7 @@ function kpi(){const i=dk(new Date()),us=ugeStart(),ue=ugeSlut(),m=i.slice(0,7);
  const k=(t,v,s)=>'<div class="k"><small>'+t+'</small><b>'+v+'</b><span>'+s+'</span></div>';
  document.getElementById('kpi').innerHTML=k('I dag',idag.length,idag.length?'første kl. '+kl(idag[0].start):'ingen kunder')+k('Denne uge',uge.length+' kunder',kr(sum(uge)))+k('Denne måned',kr(sum(mdr)),mdr.length+' kunder')+k('Kommende i alt',D.kommende.length,kr(sum(D.kommende)));}
 function kort(b){const det=[b.laengde,b.design&&b.design!=='Intet design'?b.design:'',/^ja/i.test(b.aftagning)?'med aftagning':''].filter(Boolean).join(' · ');
- return '<div class="b"><div class="top"><div class="tid">'+kl(b.start)+'–'+kl(b.slut)+'</div><div class="pr">'+kr(b.pris)+'</div></div><div class="nv">'+esc(b.navn||'Ukendt')+'</div><div class="det">'+esc(b.behandling)+(det?' · '+esc(det):'')+'</div>'+(b.note?'<div class="note">'+esc(b.note)+'</div>':'')+
+ return '<div class="b"><div class="top"><div class="tid">'+kl(b.start)+'–'+kl(b.slut)+'</div><div class="pr">'+(b.pris==null?'<span style="color:var(--mocha);font-weight:400">pris ukendt</span>':kr(b.pris))+'</div></div><div class="nv">'+esc(b.navn||'Ukendt')+'</div><div class="det">'+esc(b.behandling)+(det?' · '+esc(det):'')+'</div>'+(b.note?'<div class="note">'+esc(b.note)+'</div>':'')+((b.andet||[]).length?'<div class="det">'+b.andet.map(a=>esc(a[0])+': '+esc(a[1])).join(' · ')+'</div>':'')+
  '<div class="act">'+(b.tlf?'<a href="tel:'+esc(b.tlf)+'">Ring '+esc(b.tlf)+'</a><a href="sms:'+esc(b.tlf)+'">SMS</a>':'')+(b.mail?'<a href="mailto:'+esc(b.mail)+'">Mail</a>':'')+(vis==='kommende'?'<button type="button" data-flyt="'+esc(b.uid)+'">Flyt tid</button><button type="button" data-aflys="'+esc(b.uid)+'">Aflys</button>':'')+'</div>'+(b.booket?'<div class="bk">Booket '+esc(new Date(b.booket).toLocaleDateString('da-DK',{day:'numeric',month:'short'}))+'</div>':'')+'<div class="panel" id="p-'+esc(b.uid)+'"></div></div>';}
 function liste(){const L=vis==='kommende'?D.kommende:[...D.tidligere].reverse();const el=document.getElementById('liste');
  if(!L.length){el.innerHTML='<p class="tom">'+(vis==='kommende'?'Ingen kommende bookinger.':'Ingen tidligere bookinger denne måned.')+'</p>';return}
