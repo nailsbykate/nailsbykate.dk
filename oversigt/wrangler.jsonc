@@ -1,10 +1,15 @@
 {
   // Kates bookingoversigt (Cloudflare Worker). Beskyttet af Cloudflare Access.
   // Hemmeligheder sættes i Cloudflare, aldrig her: CAL_API_KEY.
-  // TEAM_DOMAIN og POLICY_AUD sættes som variabler i Cloudflare (Settings → Variables).
   "name": "nailsbykate-oversigt",
   "main": "src/index.js",
   "compatibility_date": "2025-06-01",
   "workers_dev": true,
-  "keep_vars": true
+  "keep_vars": true,
+  // Ikke hemmelige: identificerer login (Cloudflare Access) og hvem der må komme ind.
+  "vars": {
+    "TEAM_DOMAIN": "https://black-poetry-e9f0.cloudflareaccess.com",
+    "POLICY_AUD": "de511f179e1ae15713a80e9120dacde3989fdcc7665cee62b7a73718f3b8ed71",
+    "TILLADTE_MAILS": "booking@nailsbykate.dk"
+  }
 }
