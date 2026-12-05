@@ -25,6 +25,20 @@ export default {
         return json({ fejl: String(e.message || e) }, 502);
       }
     }
+    if (url.pathname.startsWith("/api/")) {
+      try {
+        if (url.pathname === "/api/ledige") return json(await ledige(env, url.searchParams));
+        if (req.method !== "POST") return json({ fejl: "Forkert metode" }, 405);
+        // beskyttelse mod forfalskede forespørgsler fra andre sider
+        if (req.headers.get("x-nbk") !== "1" || (req.headers.get("origin") && req.headers.get("origin") !== url.origin)) return json({ fejl: "Afvist" }, 403);
+        const body = await req.json().catch(() => ({}));
+        if (url.pathname === "/api/aflys") return json(await aflys(env, body));
+        if (url.pathname === "/api/flyt") return json(await flyt(env, body));
+      } catch (e) {
+        return json({ fejl: String(e.message || e) }, 502);
+      }
+      return json({ fejl: "Ikke fundet" }, 404);
+    }
     if (url.pathname === "/manifest.webmanifest") {
       return new Response(JSON.stringify({ name: "Mine bookinger", short_name: "Bookinger", start_url: "/", display: "standalone", background_color: "#f8f3ed", theme_color: "#5a4135" }), { headers: { "content-type": "application/manifest+json" } });
     }
@@ -85,6 +99,34 @@ async function hent(env, params) {
   return Array.isArray(d.data) ? d.data : [];
 }
 
+async function cal(env, path, opt = {}, ver = "2024-08-13") {
+  if (!env.CAL_API_KEY) throw new Error("Cal.com-nøglen mangler i Cloudflare (CAL_API_KEY).");
+  const r = await fetch("https://api.cal.com/v2" + path, { ...opt, headers: { Authorization: `Bearer ${env.CAL_API_KEY}`, "cal-api-version": ver, "content-type": "application/json" } });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.status === "error") throw new Error((d.error && (d.error.message || d.error)) || d.message || `Cal.com svarede ${r.status}`);
+  return d.data;
+}
+const uidOk = (u) => typeof u === "string" && /^[A-Za-z0-9_-]{4,80}$/.test(u);
+async function aflys(env, b) {
+  if (!uidOk(b.uid)) throw new Error("Ugyldig booking");
+  await cal(env, `/bookings/${b.uid}/cancel`, { method: "POST", body: JSON.stringify({ cancellationReason: String(b.grund || "Aflyst af Nails by Kate").slice(0, 300) }) });
+  return { ok: true };
+}
+async function flyt(env, b) {
+  if (!uidOk(b.uid) || !/^\d{4}-\d{2}-\d{2}T/.test(b.start || "")) throw new Error("Ugyldig booking eller tid");
+  const d = await cal(env, `/bookings/${b.uid}/reschedule`, { method: "POST", body: JSON.stringify({ start: new Date(b.start).toISOString(), reschedulingReason: String(b.grund || "Flyttet af Nails by Kate").slice(0, 300) }) });
+  return { ok: true, uid: d && d.uid };
+}
+async function ledige(env, q) {
+  const dato = q.get("dato"), et = q.get("eventTypeId"), min = q.get("min");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dato || "") || !/^\d+$/.test(et || "")) throw new Error("Ugyldig dato");
+  const p = new URLSearchParams({ eventTypeId: et, start: dato, end: dato, timeZone: "Europe/Copenhagen" });
+  if (/^\d+$/.test(min || "")) p.set("duration", min);
+  const d = await cal(env, `/slots?${p}`, {}, "2024-09-04");
+  const L = (d && (d[dato] || Object.values(d).flat())) || [];
+  return { tider: L.map((x) => x.start || x.time).filter(Boolean) };
+}
+
 function pris(slug, svar) {
   const p = PRIS[slug];
   if (!p) return null;
@@ -102,6 +144,8 @@ function ren(b) {
   const svar = { laengde: str(r.laengde), design: str(r.design), aftagning: str(r.aftagning) };
   return {
     uid: b.uid,
+    eventTypeId: b.eventTypeId || (b.eventType && b.eventType.id) || null,
+    booket: b.createdAt || "",
     start: b.start,
     slut: b.end,
     min: b.duration,
@@ -150,14 +194,14 @@ h2{font:600 21px/1.2 var(--serif);color:var(--cocoa);margin:18px 2px 8px;display
 .b{background:var(--white);border:1px solid var(--linen);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .top{display:flex;justify-content:space-between;gap:10px}.tid{font-weight:500;color:var(--cocoa)}.pr{font-weight:500;white-space:nowrap}
 .nv{font-size:17px;font-weight:500;margin-top:2px}.det{color:var(--mocha);font-size:14px}.note{font-size:14px;margin-top:4px;font-style:italic}
-.act{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.act a{font-size:13px;color:var(--cocoa);border:1px solid var(--linen);border-radius:999px;padding:5px 11px;text-decoration:none;background:var(--cream)}
+.act{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.act button{font:inherit;font-size:13px;color:var(--cocoa);border:1px solid var(--cocoa);border-radius:999px;padding:5px 11px;background:var(--white)}.act button[data-aflys]{border-color:#b9a08f;color:#7a4a3a}.bk{font-size:12px;color:var(--mocha);margin-top:6px}.panel:empty{display:none}.panel{margin-top:10px;border-top:1px dashed var(--linen);padding-top:10px}.panel input{font:inherit;padding:7px 10px;border:1px solid var(--linen);border-radius:10px;background:var(--white)}.slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.slots button{font:inherit;font-size:14px;border:1px solid var(--linen);background:var(--cream);border-radius:10px;padding:6px 10px;color:var(--ink)}.msg{font-size:14px;color:var(--mocha);margin-top:6px}.act a{font-size:13px;color:var(--cocoa);border:1px solid var(--linen);border-radius:999px;padding:5px 11px;text-decoration:none;background:var(--cream)}
 .tom,.fejl{text-align:center;color:var(--mocha);padding:30px 10px}.fejl{color:#8a3b12}
 footer{text-align:center;color:var(--mocha);font-size:12px;padding:20px 10px 40px}
 </style></head><body>
 <header><h1>Mine bookinger</h1><p id="hentet">Henter …</p></header>
 <main>
 <div class="kpi" id="kpi"></div>
-<div class="links"><a href="https://app.cal.com/bookings/upcoming" target="_blank" rel="noopener">Flyt eller aflys i Cal.com</a><a href="https://app.cal.com/availability" target="_blank" rel="noopener">Ret arbejdstider og fridage</a></div>
+<div class="links"><a href="https://app.cal.com/bookings/upcoming" target="_blank" rel="noopener">Åbn Cal.com</a><a href="https://app.cal.com/availability" target="_blank" rel="noopener">Ret arbejdstider og fridage</a></div>
 <div class="tabs"><button type="button" data-v="kommende" aria-pressed="true">Kommende</button><button type="button" data-v="tidligere" aria-pressed="false">Tidligere denne måned</button></div>
 <div id="liste"><p class="tom">Henter bookinger …</p></div>
 </main>
@@ -178,7 +222,7 @@ function kpi(){const i=dk(new Date()),us=ugeStart(),ue=ugeSlut(),m=i.slice(0,7);
  document.getElementById('kpi').innerHTML=k('I dag',idag.length,idag.length?'første kl. '+kl(idag[0].start):'ingen kunder')+k('Denne uge',uge.length+' kunder',kr(sum(uge)))+k('Denne måned',kr(sum(mdr)),mdr.length+' kunder')+k('Kommende i alt',D.kommende.length,kr(sum(D.kommende)));}
 function kort(b){const det=[b.laengde,b.design&&b.design!=='Intet design'?b.design:'',/^ja/i.test(b.aftagning)?'med aftagning':''].filter(Boolean).join(' · ');
  return '<div class="b"><div class="top"><div class="tid">'+kl(b.start)+'–'+kl(b.slut)+'</div><div class="pr">'+kr(b.pris)+'</div></div><div class="nv">'+esc(b.navn||'Ukendt')+'</div><div class="det">'+esc(b.behandling)+(det?' · '+esc(det):'')+'</div>'+(b.note?'<div class="note">'+esc(b.note)+'</div>':'')+
- '<div class="act">'+(b.tlf?'<a href="tel:'+esc(b.tlf)+'">Ring '+esc(b.tlf)+'</a><a href="sms:'+esc(b.tlf)+'">SMS</a>':'')+(b.mail?'<a href="mailto:'+esc(b.mail)+'">Mail</a>':'')+'<a href="https://app.cal.com/booking/'+encodeURIComponent(b.uid)+'" target="_blank" rel="noopener">Flyt / aflys</a></div></div>';}
+ '<div class="act">'+(b.tlf?'<a href="tel:'+esc(b.tlf)+'">Ring '+esc(b.tlf)+'</a><a href="sms:'+esc(b.tlf)+'">SMS</a>':'')+(b.mail?'<a href="mailto:'+esc(b.mail)+'">Mail</a>':'')+(vis==='kommende'?'<button type="button" data-flyt="'+esc(b.uid)+'">Flyt tid</button><button type="button" data-aflys="'+esc(b.uid)+'">Aflys</button>':'')+'</div>'+(b.booket?'<div class="bk">Booket '+esc(new Date(b.booket).toLocaleDateString('da-DK',{day:'numeric',month:'short'}))+'</div>':'')+'<div class="panel" id="p-'+esc(b.uid)+'"></div></div>';}
 function liste(){const L=vis==='kommende'?D.kommende:[...D.tidligere].reverse();const el=document.getElementById('liste');
  if(!L.length){el.innerHTML='<p class="tom">'+(vis==='kommende'?'Ingen kommende bookinger.':'Ingen tidligere bookinger denne måned.')+'</p>';return}
  const G=[];L.forEach(b=>{const d=dk(b.start);let g=G.find(x=>x.d===d);if(!g)G.push(g={d,s:b.start,L:[]});g.L.push(b)});
@@ -187,5 +231,20 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
 async function hent(){try{const r=await fetch('/api/bookinger',{cache:'no-store',credentials:'same-origin'});const d=await r.json();if(!r.ok||d.fejl)throw new Error(d.fejl||('Fejl '+r.status));D=d;
  document.getElementById('hentet').textContent='Opdateret kl. '+kl(d.hentet);kpi();liste()}
  catch(e){document.getElementById('liste').innerHTML='<p class="fejl">Kunne ikke hente bookinger: '+esc(e.message)+'</p>';document.getElementById('hentet').textContent='Ikke opdateret'}}
+const post=async(u,d)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json','x-nbk':'1'},credentials:'same-origin',body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));if(!r.ok||j.fejl)throw new Error(j.fejl||('Fejl '+r.status));return j};
+const find=u=>D.kommende.find(b=>b.uid===u);
+async function tider(u){const b=find(u),P=document.getElementById('p-'+u),dato=P.querySelector('input').value,S=P.querySelector('.slots');if(!dato)return;S.innerHTML='<span class="msg">Henter ledige tider …</span>';
+ try{const j=await fetch('/api/ledige?'+new URLSearchParams({dato,eventTypeId:b.eventTypeId||'',min:b.min||''}),{credentials:'same-origin'}).then(r=>r.json());if(j.fejl)throw new Error(j.fejl);
+ S.innerHTML=j.tider.length?j.tider.map(t=>'<button type="button" data-ny="'+esc(t)+'">'+kl(t)+'</button>').join(''):'<span class="msg">Ingen ledige tider den dag.</span>'}catch(e){S.innerHTML='<span class="msg">Kunne ikke hente tider: '+esc(e.message)+'</span>'}}
+document.getElementById('liste').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.flyt){const u=t.dataset.flyt,P=document.getElementById('p-'+u);if(P.innerHTML){P.innerHTML='';return}const b=find(u);
+  if(!b.eventTypeId){P.innerHTML='<p class="msg">Denne booking kan kun flyttes i Cal.com.</p>';return}
+  P.innerHTML='<label class="msg">Vælg ny dato <input type="date" min="'+dk(new Date())+'" value="'+dk(b.start)+'"></label><div class="slots"></div>';P.querySelector('input').addEventListener('change',()=>tider(u));tider(u);return}
+ if(t.dataset.ny){const P=t.closest('.panel'),u=P.id.slice(2),b=find(u),ny=t.dataset.ny;
+  if(!confirm('Flyt '+(b.navn||'kunden')+' fra '+dag(b.start)+' kl. '+kl(b.start)+' til '+dag(ny)+' kl. '+kl(ny)+'? Kunden får automatisk besked.'))return;
+  P.innerHTML='<p class="msg">Flytter …</p>';try{await post('/api/flyt',{uid:u,start:ny});P.innerHTML='<p class="msg">Flyttet ✓</p>';setTimeout(hent,1200)}catch(e){P.innerHTML='<p class="msg">Kunne ikke flytte: '+esc(e.message)+'</p>'}return}
+ if(t.dataset.aflys){const u=t.dataset.aflys,b=find(u),P=document.getElementById('p-'+u);
+  const g=prompt('Aflys '+(b.navn||'kunden')+' '+dag(b.start)+' kl. '+kl(b.start)+'? Kunden får automatisk besked. Skriv evt. en kort besked til kunden:','');if(g===null)return;
+  P.innerHTML='<p class="msg">Aflyser …</p>';try{await post('/api/aflys',{uid:u,grund:g||'Aflyst af Nails by Kate'});P.innerHTML='<p class="msg">Aflyst ✓</p>';setTimeout(hent,1200)}catch(e){P.innerHTML='<p class="msg">Kunne ikke aflyse: '+esc(e.message)+'</p>'}}});
 hent();document.addEventListener('visibilitychange',()=>{if(!document.hidden)hent()});
 </script></body></html>`;
