@@ -16,7 +16,7 @@ const CAL = "https://api.cal.com/v2/bookings";
 export default {
   async fetch(req, env) {
     const who = await verifyAccess(req, env);
-    if (!who) return new Response("Ingen adgang.", { status: 403, headers: { "content-type": "text/plain;charset=utf-8" } });
+    if (!who || who.fejl) return new Response("Ingen adgang. (" + ((who && who.fejl) || "ukendt") + ")", { status: 403, headers: { "content-type": "text/plain;charset=utf-8" } });
     const url = new URL(req.url);
     if (url.pathname === "/api/bookinger") {
       try {
@@ -56,36 +56,36 @@ async function verifyAccess(req, env) {
   try {
     const team = (env.TEAM_DOMAIN || "").replace(/\/$/, "");
     const aud = env.POLICY_AUD;
-    if (!team || !aud) return null; // ikke sat op → ingen adgang
+    if (!team || !aud) return { fejl: "TEAM_DOMAIN eller POLICY_AUD mangler i siden" };
     let tok = req.headers.get("cf-access-jwt-assertion");
     if (!tok) {
       const m = (req.headers.get("cookie") || "").match(/CF_Authorization=([^;]+)/);
       tok = m && m[1];
     }
-    if (!tok) return null;
+    if (!tok) return { fejl: "intet login-token" };
     const [h, p, s] = tok.split(".");
     const head = JSON.parse(new TextDecoder().decode(b64u(h)));
     const body = JSON.parse(new TextDecoder().decode(b64u(p)));
-    if (head.alg !== "RS256") return null;
+    if (head.alg !== "RS256") return { fejl: "ukendt token-type" };
     if (!certs || Date.now() - certsAt > 3600e3) {
       const r = await fetch(team + "/cdn-cgi/access/certs");
       certs = (await r.json()).keys;
       certsAt = Date.now();
     }
     const jwk = certs.find((k) => k.kid === head.kid);
-    if (!jwk) { certs = null; return null; }
+    if (!jwk) { certs = null; return { fejl: "nøgle ikke fundet – tjek TEAM_DOMAIN" }; }
     const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
     const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64u(s), new TextEncoder().encode(h + "." + p));
-    if (!ok) return null;
+    if (!ok) return { fejl: "ugyldig signatur" };
     const auds = Array.isArray(body.aud) ? body.aud : [body.aud];
-    if (!auds.includes(aud)) return null;
-    if (body.iss !== team) return null;
-    if (!body.exp || body.exp * 1000 < Date.now()) return null;
+    if (!auds.includes(aud)) return { fejl: "POLICY_AUD passer ikke" };
+    if (body.iss !== team) return { fejl: "TEAM_DOMAIN passer ikke" };
+    if (!body.exp || body.exp * 1000 < Date.now()) return { fejl: "login udløbet" };
     const allowed = (env.TILLADTE_MAILS || "").toLowerCase().split(/[\s,;]+/).filter(Boolean);
-    if (allowed.length && !allowed.includes(String(body.email || "").toLowerCase())) return null;
+    if (allowed.length && !allowed.includes(String(body.email || "").toLowerCase())) return { fejl: "mailen er ikke på listen" };
     return body.email || "ok";
-  } catch {
-    return null;
+  } catch (e) {
+    return { fejl: "tjek fejlede" };
   }
 }
 
