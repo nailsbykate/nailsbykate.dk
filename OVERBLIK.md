@@ -46,3 +46,7 @@ Opsamling fra opbygningen af hjemmesiden (nov.–dec. 2026). Læs denne fil samm
 ## Mangler
 - Gavekort: knappen henviser nu til booking@nailsbykate.dk / Instagram – kan senere laves til en rigtig bestilling.
 - Automatisk opdatering af galleriet fra Instagram.
+
+## Bookingoversigt (privat side til Kate)
+- Cloudflare-konto: booking@nailsbykate.dk. Worker: nailsbykate-oversigt (bygges fra mappen `oversigt/` i dette repo).
+- Cal.com API-nøgle "oversigt" ligger som hemmelighed CAL_API_KEY i Cloudflare og udløber ca. 5/12-2027. Lav en ny nøgle i Cal.com (Indstillinger → Udvikler → API-nøgler) og læg den ind i Cloudflare før da – ellers viser oversigten en fejl.
