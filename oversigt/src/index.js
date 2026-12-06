@@ -33,6 +33,7 @@ export default {
       try {
         if (url.pathname === "/api/ledige") return json(await ledige(env, url.searchParams));
         if (url.pathname === "/api/typer") return json(await typer(env));
+        if (url.pathname === "/api/privat") return json(await privat(env, url.searchParams));
         if (req.method !== "POST") return json({ fejl: "Forkert metode" }, 405);
         // beskyttelse mod forfalskede forespørgsler fra andre sider
         if (req.headers.get("x-nbk") !== "1" || (req.headers.get("origin") && req.headers.get("origin") !== url.origin)) return json({ fejl: "Afvist" }, 403);
@@ -173,6 +174,28 @@ async function opret(env, b) {
   return { ok: true, uid: d && d.uid };
 }
 
+// Private aftaler fra Kates Hotmail/Outlook-kalender (forbundet i Cal.com). Kun optaget-tider, ingen detaljer.
+async function privat(env, q) {
+  const fra = q.get("fra"), til = q.get("til");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fra || "") || !/^\d{4}-\d{2}-\d{2}$/.test(til || "")) throw new Error("Ugyldig periode");
+  const d = await cal(env, "/calendars", {}, "2024-08-13");
+  const forb = (d && d.connectedCalendars) || [];
+  const p = new URLSearchParams({ loggedInUsersTz: "Europe/Copenhagen", dateFrom: fra, dateTo: til });
+  let i = 0;
+  for (const c of forb) {
+    const type = String((c.integration && (c.integration.type || c.integration.slug)) || "");
+    if (!/office365|outlook/i.test(type)) continue;
+    for (const k of c.calendars || []) {
+      p.set(`calendarsToLoad[${i}][credentialId]`, String(c.credentialId));
+      p.set(`calendarsToLoad[${i}][externalId]`, String(k.externalId));
+      i++;
+    }
+  }
+  if (!i) return { forbundet: false, tider: [] };
+  const b = await cal(env, "/calendars/busy-times?" + p, {}, "2024-08-13");
+  return { forbundet: true, tider: (Array.isArray(b) ? b : []).map((x) => ({ start: x.start, slut: x.end })).filter((x) => x.start && x.slut) };
+}
+
 function pris(slug, svar) {
   const p = PRIS[slug];
   if (!p) return null;
@@ -210,7 +233,7 @@ function ren(b) {
     pris: pris(slug, svar),
   };
 }
-const KENDTE = new Set(["name", "email", "displayemail", "attendeephonenumber", "telefon", "phone", "notes", "guests", "location", "reschedulereason", "laengde", "design", "aftagning", "betingelser"]);
+const KENDTE = new Set(["name", "email", "displayemail", "attendeephonenumber", "telefon", "phone", "notes", "guests", "location", "reschedulereason", "laengde", "design", "aftagning", "betingelser", "pris"]);
 const str = (v) => (v == null ? "" : typeof v === "object" ? (v.value ?? v.label ?? JSON.stringify(v)) : String(v));
 
 async function bookinger(env) {
@@ -246,7 +269,7 @@ main{max-width:760px;margin:0 auto;padding:14px}
 .k{background:var(--white);border:1px solid var(--linen);border-radius:14px;padding:10px 12px}.k small{color:var(--mocha);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .k b{display:block;font:500 24px/1.2 var(--sans);color:var(--cocoa)}.k span{font-size:13px;color:var(--mocha)}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.links a{flex:1;min-width:140px;text-align:center;background:var(--white);border:1px solid var(--linen);border-radius:999px;padding:9px 12px;color:var(--cocoa);text-decoration:none;font-weight:500;font-size:14px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}@media(min-width:620px){.tabs{grid-template-columns:repeat(5,1fr)}}.kal{background:var(--white);border:1px solid var(--linen);border-radius:14px;padding:10px;margin:4px 0 6px}.kh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 8px}.kh div{text-align:center}.kh b{display:block;font:600 21px/1.2 var(--serif);color:var(--cocoa);font-variant-numeric:lining-nums}.kh span{font-size:13px;color:var(--mocha)}.kh button{border:1px solid var(--linen);background:var(--cream);color:var(--cocoa);border-radius:999px;width:38px;height:38px;font-size:20px}.kg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.kw{text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mocha);padding:2px 0}.kd{min-height:58px;border:1px solid var(--linen);border-radius:8px;background:var(--cream);padding:3px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;font:inherit;text-align:left;overflow:hidden;color:var(--ink)}.kd.tom{border:0;background:none}.kd.har{background:#f3e9df}.kd.idag{border-color:var(--cocoa)}.kd.valgt{background:var(--cocoa);color:var(--white)}.kd.valgt .kx,.kd.valgt .kc{color:var(--white)}.panel.b:empty{display:none}.nf{display:grid;gap:8px}.nf label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mocha)}.nf label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px}.nf select,.nf input:not([type=checkbox]){font:inherit;font-size:15px;color:var(--ink);padding:8px 10px;border:1px solid var(--linen);border-radius:10px;background:var(--white)}.nf input[type=checkbox]{width:18px;height:18px}.kn{font-size:13px;font-weight:500}.kc{font-size:11px;font-weight:500;color:var(--cocoa)}.kx{font-size:10px;line-height:1.2;color:var(--mocha);white-space:nowrap}@media(max-width:420px){.kx{display:none}.kd{min-height:46px;align-items:center}.kc{background:var(--cocoa);color:var(--white);border-radius:999px;padding:0 6px}.kd.valgt .kc{background:var(--white);color:var(--cocoa)}}.tabs button{flex:1;border:1px solid var(--linen);background:var(--white);color:var(--cocoa);border-radius:999px;padding:8px;font:500 14px var(--sans)}.tabs button[aria-pressed=true]{background:var(--cocoa);color:var(--white);border-color:var(--cocoa)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}@media(min-width:620px){.tabs{grid-template-columns:repeat(5,1fr)}}.kal{background:var(--white);border:1px solid var(--linen);border-radius:14px;padding:10px;margin:4px 0 6px}.kh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 8px}.kh div{text-align:center}.kh b{display:block;font:600 21px/1.2 var(--serif);color:var(--cocoa);font-variant-numeric:lining-nums}.kh span{font-size:13px;color:var(--mocha)}.kh button{border:1px solid var(--linen);background:var(--cream);color:var(--cocoa);border-radius:999px;width:38px;height:38px;font-size:20px}.kg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.kw{text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mocha);padding:2px 0}.kd{min-height:58px;border:1px solid var(--linen);border-radius:8px;background:var(--cream);padding:3px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;font:inherit;text-align:left;overflow:hidden;color:var(--ink)}.kd.tom{border:0;background:none}.kd.har{background:#f3e9df}.kd.idag{border-color:var(--cocoa)}.kd.valgt{background:var(--cocoa);color:var(--white)}.kd.valgt .kx,.kd.valgt .kc{color:var(--white)}.panel.b:empty{display:none}.nf{display:grid;gap:8px}.nf label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mocha)}.nf label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px}.nf select,.nf input:not([type=checkbox]){font:inherit;font-size:15px;color:var(--ink);padding:8px 10px;border:1px solid var(--linen);border-radius:10px;background:var(--white)}.nf input[type=checkbox]{width:18px;height:18px}.kp{font-size:10px;line-height:1.3;color:#fff;background:#6f8597;border-radius:999px;padding:0 6px;margin-top:1px}.b.priv{background:#eef2f5;border-color:#c9d4dd;border-left:4px solid #6f8597}.b.priv .tid{color:#4d6375}.kleg{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--mocha);margin:0 0 6px}.kleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.kn{font-size:13px;font-weight:500}.kc{font-size:11px;font-weight:500;color:var(--cocoa)}.kx{font-size:10px;line-height:1.2;color:var(--mocha);white-space:nowrap}@media(max-width:420px){.kx{display:none}.kd{min-height:46px;align-items:center}.kc{background:var(--cocoa);color:var(--white);border-radius:999px;padding:0 6px}.kd.valgt .kc{background:var(--white);color:var(--cocoa)}}.tabs button{flex:1;border:1px solid var(--linen);background:var(--white);color:var(--cocoa);border-radius:999px;padding:8px;font:500 14px var(--sans)}.tabs button[aria-pressed=true]{background:var(--cocoa);color:var(--white);border-color:var(--cocoa)}
 h2{font:600 21px/1.2 var(--serif);font-variant-numeric:lining-nums;color:var(--cocoa);margin:18px 2px 8px;display:flex;justify-content:space-between;align-items:baseline}h2 span{font:400 13px var(--sans);color:var(--mocha)}
 .b{background:var(--white);border:1px solid var(--linen);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .top{display:flex;justify-content:space-between;gap:10px}.tid{font-weight:500;color:var(--cocoa)}.pr{font-weight:500;white-space:nowrap}
@@ -321,19 +344,24 @@ function visOpfyld(el,q){let K=kunder().filter(c=>!c.naeste&&c.sidst);if(q)K=K.f
  const kort=(c,t,emne)=>kundeKort(c,mailLink(c,emne,t(c)));
  el.innerHTML='<h2>Klar til opfyldning<span>'+klar.length+'</span></h2><p class="msg" style="margin:0 2px 8px">Kunder med forlængelse, forstærkning eller opfyldning for 3–8 uger siden, som ikke har booket igen.</p>'+(klar.map(c=>kort(c,t1,'Tid til opfyldning 💅')).join('')||'<p class="tom">Ingen lige nu.</p>')+
  '<h2>Ikke set i over 8 uger<span>'+væk.length+'</span></h2>'+(væk.map(c=>kort(c,t2,'Jeg savner dig 💅')).join('')||'<p class="tom">Ingen.</p>')}
-let kal=null;
+let kal=null;const PRIV={};
+async function hentPriv(y,m){const k=y+'-'+m;if(PRIV[k])return;PRIV[k]={tider:[],hentes:true};const pad=n=>String(n).padStart(2,'0');
+ const fra=y+'-'+pad(m+1)+'-01',slut=new Date(y,m+1,0).getDate(),til=y+'-'+pad(m+1)+'-'+pad(slut);
+ try{const j=await fetch('/api/privat?'+new URLSearchParams({fra,til}),{credentials:'same-origin'}).then(r=>r.json());PRIV[k]={tider:j.tider||[],forbundet:j.forbundet}}catch(e){PRIV[k]={tider:[],fejl:true}}
+ if(vis==='kal'&&kal&&kal.y===y&&kal.m===m)liste()}
 function visKal(el){const nu=new Date();if(!kal)kal={y:nu.getFullYear(),m:nu.getMonth(),valgt:dk(nu)};
- const alle=[...D.tidligere,...D.kommende];const P={};alle.forEach(b=>{const d=dk(b.start);(P[d]=P[d]||[]).push(b)});Object.values(P).forEach(L=>L.sort((a,b)=>a.start.localeCompare(b.start)));
+ const alle=[...D.tidligere,...D.kommende];const P={};alle.forEach(b=>{const d=dk(b.start);(P[d]=P[d]||[]).push(b)});
+ const pk=kal.y+'-'+kal.m;if(!PRIV[pk])hentPriv(kal.y,kal.m);const PV={};((PRIV[pk]||{}).tider||[]).forEach(x=>{const d=dk(x.start);(PV[d]=PV[d]||[]).push(x)});Object.values(P).forEach(L=>L.sort((a,b)=>a.start.localeCompare(b.start)));
  const f=new Date(kal.y,kal.m,1),start=(f.getDay()+6)%7,antal=new Date(kal.y,kal.m+1,0).getDate(),idag=dk(nu);
  const pad=n=>String(n).padStart(2,'0');let celler='';
  for(let i=0;i<start;i++)celler+='<div class="kd tom"></div>';
  for(let d=1;d<=antal;d++){const key=kal.y+'-'+pad(kal.m+1)+'-'+pad(d);const L=P[key]||[];
-  celler+='<button type="button" class="kd'+(key===idag?' idag':'')+(key===kal.valgt?' valgt':'')+(L.length?' har':'')+'" data-dag="'+key+'"><span class="kn">'+d+'</span>'+(L.length?'<span class="kc">'+L.length+'</span>'+L.slice(0,2).map(b=>'<span class="kx">'+kl(b.start)+' '+esc(fornavn(b.navn))+'</span>').join(''):'')+'</button>'}
+  celler+='<button type="button" class="kd'+(key===idag?' idag':'')+(key===kal.valgt?' valgt':'')+(L.length?' har':'')+'" data-dag="'+key+'"><span class="kn">'+d+'</span>'+(L.length?'<span class="kc">'+L.length+'</span>'+L.slice(0,2).map(b=>'<span class="kx">'+kl(b.start)+' '+esc(fornavn(b.navn))+'</span>').join(''):'')+(PV[key]?'<span class="kp">Privat</span>':'')+'</button>'}
  const mnd=f.toLocaleDateString('da-DK',{month:'long',year:'numeric'});const mL=alle.filter(b=>dk(b.start).slice(0,7)===kal.y+'-'+pad(kal.m+1));
- const V=P[kal.valgt]||[];
+ const V=P[kal.valgt]||[];const VP=PV[kal.valgt]||[];
  el.innerHTML='<div class="kal"><div class="kh"><button type="button" data-km="-1" aria-label="Forrige måned">‹</button><div><b>'+esc(mnd.replace(/^./,c=>c.toUpperCase()))+'</b><span>'+mL.length+' bookinger · '+kr(sum(mL))+'</span></div><button type="button" data-km="1" aria-label="Næste måned">›</button></div>'+
- '<div class="kg">'+['man','tir','ons','tor','fre','lør','søn'].map(x=>'<div class="kw">'+x+'</div>').join('')+celler+'</div></div>'+
- (kal.valgt?'<h2>'+esc(dag(kal.valgt+'T12:00').replace(/^./,c=>c.toUpperCase()))+'<span>'+V.length+' · '+kr(sum(V))+'</span></h2>'+(kal.valgt>=dk(nu)?'<div class="act" style="margin:0 0 8px"><button type="button" data-nybook="'+kal.valgt+'">+ Ny booking</button></div><div class="panel b" id="p-ny"></div>':'')+(V.map(kort).join('')||'<p class="tom">Ingen bookinger denne dag.</p>'):'')}
+ '<div class="kleg"><span><i style="background:var(--cocoa)"></i>Kunder</span><span><i style="background:#6f8597"></i>Privat (Hotmail)</span></div><div class="kg">'+['man','tir','ons','tor','fre','lør','søn'].map(x=>'<div class="kw">'+x+'</div>').join('')+celler+'</div></div>'+
+ (kal.valgt?'<h2>'+esc(dag(kal.valgt+'T12:00').replace(/^./,c=>c.toUpperCase()))+'<span>'+V.length+' · '+kr(sum(V))+'</span></h2>'+VP.map(x=>'<div class="b priv"><div class="tid">'+kl(x.start)+'–'+kl(x.slut)+'</div><div class="det">Privat aftale (fra din Hotmail-kalender)</div></div>').join('')+(kal.valgt>=dk(nu)?'<div class="act" style="margin:0 0 8px"><button type="button" data-nybook="'+kal.valgt+'">+ Ny booking</button></div><div class="panel b" id="p-ny"></div>':'')+(V.map(kort).join('')||'<p class="tom">Ingen bookinger denne dag.</p>'):'')}
 let TYPER=null;
 async function hentTyper(){if(TYPER)return TYPER;const r=await fetch('/api/typer',{credentials:'same-origin'});const j=await r.json();if(!r.ok||j.fejl)throw new Error(j.fejl||'Fejl');TYPER=j;return j}
 const DESIGNS=['Intet design','Level I','Level II','Level III','Level IIII'];
