@@ -29,7 +29,7 @@ Opsamling fra opbygningen af hjemmesiden (nov.–dec. 2026). Læs denne fil samm
 - Kunden skal kun acceptere betingelserne samlet – ingen ekstra spørgsmål.
 - Status (4/12-2026): online booking er åben og koblet til Cal.com (cal.com/nailsbykate), som skriver bookinger i Simply-kalenderen (booking@nailsbykate.dk).
 - Booking-typer i Cal.com: forlaengelse (120/150/180/240 min), forstaerkning (90/120/150/180/240), opfyldning (90/120/150/180), aftagning (45). Cal.com har kun faste varigheder, så siden runder op til nærmeste.
-- Bookingspørgsmål i Cal.com (identifikator): laengde, design, aftagning ("Nej" / "Ja (+100 kr., +30 min)"), betingelser. Siden udfylder dem på forhånd.
+- Bookingspørgsmål i Cal.com (identifikator): laengde, design, aftagning ("Nej" / "Ja (+100 kr., +30 min)"), pris (samlet pris, fx "435 kr. (275 + design 60 + aftagning 100)"), betingelser. Siden udfylder dem på forhånd, så den fulde pris står i bekræftelsen.
 - Aftagning med nyt sæt er et tillæg (+100 kr., +30 min) på forlængelse og forstærkning – ikke en selvstændig booking.
 - Pause 15 min efter hver kunde (buffer i Cal.com). Kates egne aftaler i kalenderen skal have 15 min lagt til sluttiden.
 

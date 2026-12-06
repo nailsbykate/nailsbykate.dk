@@ -607,6 +607,8 @@ function openCal(){
   if(s.items.length>1)cfg.laengde=s.items[st.i][0];
   if(s.lvl)cfg.design=LEVELS[st.lvl][0];
   if(s.rem)cfg.aftagning=st.rem?REMOVAL.yes:REMOVAL.no;
+  {const dele=[s.items[st.i][1]];if(s.lvl&&LEVELS[st.lvl][1])dele.push('design '+LEVELS[st.lvl][1]);if(s.rem&&st.rem)dele.push('aftagning '+REMOVAL.price);
+   cfg.pris=kr(total())+(dele.length>1?' ('+dele.join(' + ')+')':'');}
   const q=new URLSearchParams(cfg).toString();
   document.getElementById('calDirect').href=`https://cal.com/${CAL_USER}/${s.slug}?${q}`;
   document.getElementById('bsum').innerHTML=`<b>${svcName()}</b>${s.rem&&st.rem?' · aftagning':''}${s.lvl&&st.lvl?' · '+LEVELS[st.lvl][0]:''} · ca. ${dur(realMin())} · ${kr(total())}`;
