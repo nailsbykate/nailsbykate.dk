@@ -463,7 +463,7 @@ footer a:hover{color:var(--cream)}
 
     <div class="booker reveal" id="booker">
       <div class="bmain">
-        <div class="steps"><div class="on"></div><div></div></div>
+        <div class="steps"><div class="on"></div><div></div><div></div></div>
 
         <!-- trin 1 -->
         <div class="bstep on" data-step="1">
@@ -485,14 +485,42 @@ footer a:hover{color:var(--cream)}
           <div class="bnav"><span></span><button class="btn" onclick="go(2)">Vælg tid →</button></div>
         </div>
 
-        <!-- trin 2: Kates kalender (Cal.com) -->
+        <!-- trin 2: vælg dag og tid (ledige tider fra Kates Cal.com) -->
         <div class="bstep" data-step="2">
-          <div class="bhead">
-            <button class="btn ghost small" onclick="go(1)">← Tilbage</button>
-            <div class="bsum" id="bsum"></div>
+          <h3>Vælg dag og tid</h3>
+          <p class="sub">Tiderne er valgt, så der ikke opstår små huller i min kalender.</p>
+          <div class="cal-head"><button type="button" id="mPrev" aria-label="Forrige måned">‹</button><b id="mName"></b><button type="button" id="mNext" aria-label="Næste måned">›</button></div>
+          <div class="cal" id="calGrid"></div>
+          <p class="cal-load" id="calMsg" hidden></p>
+          <div class="times" id="times"></div>
+          <div class="err" id="err2"></div>
+          <div class="bnav"><button class="btn ghost" onclick="go(1)">← Tilbage</button><button class="btn" onclick="go(3)">Videre →</button></div>
+          <p class="cal-alt">Kan du ikke finde en tid, der passer? Skriv til <a href="mailto:booking@nailsbykate.dk">booking@nailsbykate.dk</a> eller på <a href="https://www.instagram.com/nails_.by._kate/" target="_blank" rel="noopener">Instagram</a>.</p>
+        </div>
+
+        <!-- trin 3: oplysninger -->
+        <div class="bstep" data-step="3">
+          <h3>Dine oplysninger</h3>
+          <p class="sub" id="whenTxt"></p>
+          <div class="form">
+            <div><label for="fNavn">Navn</label><input id="fNavn" autocomplete="name"></div>
+            <div><label for="fTlf">Telefon</label><input id="fTlf" type="tel" autocomplete="tel" inputmode="tel"></div>
+            <div class="full"><label for="fMail">E-mail</label><input id="fMail" type="email" autocomplete="email"></div>
+            <div class="full"><label for="fNote">Besked til Kate (valgfri)</label><textarea id="fNote" placeholder="Fx ønsker til farve eller design"></textarea></div>
+            <label class="chk full"><input type="checkbox" id="fOk"> <span>Jeg har læst og accepterer <a href="#" onclick="openTerms(event)" style="color:var(--cocoa)">betingelserne</a>.</span></label>
           </div>
-          <div id="cal-embed" class="cal-embed"><p class="cal-load">Henter ledige tider …</p></div>
-          <p class="cal-alt">Virker kalenderen ikke? <a id="calDirect" href="https://cal.com/nailsbykate" target="_blank" rel="noopener">Åbn bookingen i et nyt vindue</a> eller skriv til <a href="mailto:booking@nailsbykate.dk">booking@nailsbykate.dk</a>.</p>
+          <div class="err" id="err3"></div>
+          <div class="bnav"><button class="btn ghost" onclick="go(2)">← Tilbage</button><button class="btn" id="bookBtn" onclick="book()">Book tid</button></div>
+        </div>
+
+        <!-- trin 4: bekræftet -->
+        <div class="bstep" data-step="4">
+          <div class="done">
+            <div class="ring">✓</div>
+            <h3>Tak – din tid er booket</h3>
+            <p class="sub" id="doneTxt"></p>
+            <p style="font-size:.9rem;color:var(--mocha)">Du får en mail med tid og adresse. Har du ikke fået den om få minutter, så kig i spam.</p>
+          </div>
         </div>
       </div>
 
@@ -502,6 +530,7 @@ footer a:hover{color:var(--cream)}
         <div class="li" id="sRemRow" hidden><span>Aftagning</span><span id="sRem">–</span></div>
         <div class="li" id="sLvlRow"><span>Design</span><span id="sLvl">Intet</span></div>
         <div class="li"><span>Varighed</span><span id="sDur">–</span></div>
+        <div class="li" id="sTidRow" hidden><span>Tid</span><span id="sTid">–</span></div>
         <div class="tot"><span>I alt</span><b id="sTot">0 kr.</b></div>
         <div class="note">Betaling sker på dagen – kontant. Ved booking accepterer du <a href="#" onclick="openTerms(event)" style="color:inherit">betingelserne</a>.</div>
       </aside>
@@ -599,35 +628,117 @@ function upd(){
   document.getElementById('sTot').textContent=kr(total());
 }
 
-/* Cal.com embed */
-(function(C,A,L){let p=function(a,ar){a.q.push(ar)};let d=C.document;C.Cal=C.Cal||function(){let cal=C.Cal;let ar=arguments;if(!cal.loaded){cal.ns={};cal.q=cal.q||[];d.head.appendChild(d.createElement("script")).src=A;cal.loaded=true}if(ar[0]===L){const api=function(){p(api,arguments)};const namespace=ar[1];api.q=api.q||[];if(typeof namespace==="string"){cal.ns[namespace]=cal.ns[namespace]||api;p(cal.ns[namespace],ar);p(cal,["initNamespace",namespace])}else p(cal,ar);return}p(cal,ar)}})(window,"https://app.cal.com/embed/embed.js","init");
-let calN=0;
-function openCal(){
-  const s=svc(), cfg={layout:"month_view",duration:String(calMin())};
-  if(s.items.length>1)cfg.laengde=s.items[st.i][0];
-  if(s.lvl)cfg.design=LEVELS[st.lvl][0];
-  if(s.rem)cfg.aftagning=st.rem?REMOVAL.yes:REMOVAL.no;
-  {const dele=[s.items[st.i][1]];if(s.lvl&&LEVELS[st.lvl][1])dele.push('design '+LEVELS[st.lvl][1]);if(s.rem&&st.rem)dele.push('aftagning '+REMOVAL.price);
-   cfg.pris=kr(total())+(dele.length>1?' ('+dele.join(' + ')+')':'');}
-  const q=new URLSearchParams(cfg).toString();
-  document.getElementById('calDirect').href=`https://cal.com/${CAL_USER}/${s.slug}?${q}`;
-  document.getElementById('bsum').innerHTML=`<b>${svcName()}</b>${s.rem&&st.rem?' · aftagning':''}${s.lvl&&st.lvl?' · '+LEVELS[st.lvl][0]:''} · ca. ${dur(realMin())} · ${kr(total())}`;
-  const el=document.getElementById('cal-embed');
-  el.innerHTML='<p class="cal-load">Henter ledige tider …</p>';
-  const ns="nbk"+(++calN);
-  Cal("init",ns,{origin:"https://cal.com"});
-  Cal.ns[ns]("ui",{theme:"light",hideEventTypeDetails:false,layout:"month_view",cssVarsPerTheme:{light:{"cal-brand":"#5a4135"}}});
-  Cal.ns[ns]("inline",{elementOrSelector:"#cal-embed",calLink:`${CAL_USER}/${s.slug}`,config:cfg});
-  const mo=new MutationObserver(()=>{if(el.querySelector('iframe')){const p=el.querySelector('.cal-load');if(p)p.remove();mo.disconnect()}});mo.observe(el,{childList:true,subtree:true});
-  setTimeout(()=>{const p=el.querySelector('.cal-load');if(p&&!el.querySelector('iframe'))p.innerHTML='Kalenderen kunne ikke hentes. <a href="'+document.getElementById('calDirect').href+'" target="_blank" rel="noopener">Åbn bookingen her</a>.'},12000);
+/* Booking: ledige tider hentes fra Kates Cal.com. Der vises kun tider, som ikke efterlader huller under GAP minutter. */
+const GAP=90;                       // mindste hul, der må efterlades (min). Huller på 0 min er altid OK.
+const API='https://api.cal.com/v2';
+const MDR=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+const DAGE=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
+const cal={m:null,days:{},sel:null,t:null,key:''};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hm=d=>pad(d.getHours())+'.'+pad(d.getMinutes());
+const prisTxt=()=>{const s=svc(),dele=[s.items[st.i][1]];if(s.lvl&&LEVELS[st.lvl][1])dele.push('design '+LEVELS[st.lvl][1]);if(s.rem&&st.rem)dele.push('aftagning '+REMOVAL.price);return kr(total())+(dele.length>1?' ('+dele.join(' + ')+')':'')};
+
+// vælg tider: et hul før/efter skal være 0 eller mindst GAP. Midt i et ledigt stykke kun hele/halve timer. Kan intet opfylde det, tilbydes stykkets første tid.
+function smart(starts,D){
+  const t=starts.map(x=>new Date(x).getTime()).sort((a,b)=>a-b),M=60000,out=[];
+  let i=0;
+  while(i<t.length){
+    let j=i;while(j+1<t.length&&t[j+1]<=t[j]+D*M)j++;   // sammenhængende ledigt stykke
+    const a=t[i],b=t[j]+D*M,ok=[];
+    for(let k=i;k<=j;k++){const f=(t[k]-a)/M,e=(b-t[k]-D*M)/M;if((f===0||f>=GAP)&&(e===0||e>=GAP)&&(f===0||e===0||new Date(t[k]).getMinutes()%30===0))ok.push(t[k])}
+    out.push(...(ok.length?ok:[a]));i=j+1;
+  }
+  return out.map(x=>new Date(x));
+}
+async function hentMaaned(){
+  const s=svc(),D=calMin(),m=cal.m,key=s.slug+D+ymd(m);cal.key=key;
+  const now=new Date(),fra=m<now?now:m,til=new Date(m.getFullYear(),m.getMonth()+1,0);
+  cal.days={};tegn(true);
+  if(til<now){tegn();return}
+  try{
+    const q=new URLSearchParams({username:CAL_USER,eventTypeSlug:s.slug,start:ymd(fra),end:ymd(til),timeZone:'Europe/Copenhagen'});
+    if(s.durs.length>1)q.set('duration',D);
+    const r=await fetch(API+'/slots?'+q,{headers:{'cal-api-version':'2024-09-04'}});
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json();if(cal.key!==key)return;
+    for(const[d,arr]of Object.entries(j.data||{})){const v=smart(arr.map(x=>x.start),D);if(v.length)cal.days[d]=v}
+    tegn();
+  }catch(e){if(cal.key!==key)return;cal.days={};tegn();const el=document.getElementById('calMsg');el.hidden=false;el.innerHTML='Kalenderen kunne ikke hentes lige nu. Prøv igen om lidt, eller skriv til <a href="mailto:booking@nailsbykate.dk">booking@nailsbykate.dk</a>.'}
+}
+function tegn(loading){
+  const m=cal.m,g=document.getElementById('calGrid'),msg=document.getElementById('calMsg');
+  document.getElementById('mName').textContent=MDR[m.getMonth()]+' '+m.getFullYear();
+  const now=new Date();document.getElementById('mPrev').disabled=m.getFullYear()===now.getFullYear()&&m.getMonth()<=now.getMonth();
+  let h=['man','tir','ons','tor','fre','lør','søn'].map(x=>'<div class="dn">'+x+'</div>').join('');
+  const first=(m.getDay()+6)%7,n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+  for(let k=0;k<first;k++)h+='<div></div>';
+  for(let d=1;d<=n;d++){const k=ymd(new Date(m.getFullYear(),m.getMonth(),d));h+='<button type="button" data-d="'+k+'"'+(cal.days[k]?'':' disabled')+(cal.sel===k?' class="sel"':'')+'>'+d+'</button>'}
+  g.innerHTML=h;
+  g.querySelectorAll('button:not(:disabled)').forEach(b=>b.onclick=()=>{cal.sel=b.dataset.d;cal.t=null;tegn();visTider()});
+  msg.hidden=!loading&&Object.keys(cal.days).length>0;
+  msg.textContent=loading?'Henter ledige tider …':'Ingen ledige tider i '+MDR[m.getMonth()]+'. Prøv næste måned.';
+  if(!cal.days[cal.sel]){document.getElementById('times').innerHTML=''}
+}
+function visTider(){
+  const v=cal.days[cal.sel]||[],el=document.getElementById('times');
+  el.innerHTML=v.map((d,i)=>'<button type="button" data-i="'+i+'"'+(cal.t&&cal.t.getTime()===d.getTime()?' class="sel"':'')+'>'+hm(d)+'</button>').join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{cal.t=v[+b.dataset.i];visTider();opdTid()});
+}
+function opdTid(){
+  const r=document.getElementById('sTidRow');r.hidden=!cal.t;
+  if(cal.t)document.getElementById('sTid').textContent=DAGE[cal.t.getDay()]+' '+cal.t.getDate()+'. '+MDR[cal.t.getMonth()]+' kl. '+hm(cal.t);
+}
+document.getElementById('mPrev').onclick=()=>{cal.m=new Date(cal.m.getFullYear(),cal.m.getMonth()-1,1);hentMaaned()};
+document.getElementById('mNext').onclick=()=>{cal.m=new Date(cal.m.getFullYear(),cal.m.getMonth()+1,1);hentMaaned()};
+async function aabnKalender(){
+  const now=new Date(),key=svc().slug+calMin();
+  if(cal.svcKey!==key){cal.svcKey=key;cal.sel=null;cal.t=null;opdTid();document.getElementById('times').innerHTML='';
+    cal.m=new Date(now.getFullYear(),now.getMonth(),1);
+    // spring frem til første måned med ledige tider (højst 4 måneder)
+    for(let k=0;k<4;k++){await hentMaaned();if(Object.keys(cal.days).length||cal.key!==svc().slug+calMin()+ymd(cal.m))break;cal.m=new Date(cal.m.getFullYear(),cal.m.getMonth()+1,1)}
+  }
+}
+function tlf(x){let t=x.replace(/[^\d+]/g,'');if(/^\d{8}$/.test(t))t='+45'+t;else if(/^0045/.test(t))t='+'+t.slice(2);else if(/^45\d{8}$/.test(t))t='+'+t;return t}
+async function book(){
+  const e=document.getElementById('err3'),btn=document.getElementById('bookBtn');e.textContent='';
+  const navn=fNavn.value.trim(),mail=fMail.value.trim(),tel=tlf(fTlf.value),note=fNote.value.trim();
+  if(!navn)return e.textContent='Skriv venligst dit navn.';
+  if(!/^\+\d{8,15}$/.test(tel))return e.textContent='Skriv venligst et gyldigt telefonnummer.';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))return e.textContent='Skriv venligst en gyldig e-mail.';
+  if(!fOk.checked)return e.textContent='Du skal acceptere betingelserne.';
+  const s=svc(),f={pris:prisTxt(),betingelser:true};
+  if(s.items.length>1)f.Laengde=s.items[st.i][0];
+  if(s.lvl)f.Design=LEVELS[st.lvl][0];
+  if(s.rem)f.aftagning=st.rem?REMOVAL.yes:REMOVAL.no;
+  if(note)f.notes=note;
+  const body={start:cal.t.toISOString(),eventTypeSlug:s.slug,username:CAL_USER,attendee:{name:navn,email:mail,phoneNumber:tel,timeZone:'Europe/Copenhagen',language:'da'},bookingFieldsResponses:f};
+  if(s.durs.length>1)body.lengthInMinutes=calMin();
+  btn.disabled=true;btn.textContent='Booker …';
+  try{
+    const r=await fetch(API+'/bookings',{method:'POST',headers:{'cal-api-version':'2024-08-13','Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='success'){
+      const msg=((j.error&&j.error.message)||'')+'';
+      if(/no_available_users|already|not available|unavailable/i.test(msg)){e.textContent='Tiden er desværre lige blevet taget. Vælg en anden tid.';cal.svcKey=null;setTimeout(()=>go(2),1800)}
+      else if(/phone|invalid_number/i.test(msg))e.textContent='Tjek venligst dit telefonnummer.';
+      else e.textContent='Bookingen gik ikke igennem. Prøv igen, eller skriv til booking@nailsbykate.dk.';
+      return;
+    }
+    document.getElementById('doneTxt').textContent=svcName()+' · '+document.getElementById('sTid').textContent+' · '+kr(total());
+    cal.svcKey=null;go(4);
+  }catch(x){e.textContent='Der skete en fejl. Tjek din forbindelse og prøv igen.'}
+  finally{btn.disabled=false;btn.textContent='Book tid'}
 }
 function go(n){
-  if(n===2&&!svc()){document.getElementById('err1').textContent='Vælg venligst en behandling.';return}
+  if(n>=2&&!svc()){document.getElementById('err1').textContent='Vælg venligst en behandling.';return}
+  if(n===3&&!cal.t){document.getElementById('err2').textContent='Vælg venligst en dag og et tidspunkt.';return}
   document.querySelectorAll('.err').forEach(e=>e.textContent='');
   document.querySelectorAll('.bstep').forEach(x=>x.classList.toggle('on',+x.dataset.step===n));
   document.querySelectorAll('.steps div').forEach((x,i)=>x.classList.toggle('on',i<n));
-  document.getElementById('booker').classList.toggle('wide',n===2);
-  if(n===2){openCal();document.getElementById('booking').scrollIntoView({behavior:'smooth'})}
+  if(n===2)aabnKalender();
+  if(n===3)document.getElementById('whenTxt').textContent=svcName()+' · '+document.getElementById('sTid').textContent;
+  if(n>1)document.getElementById('booking').scrollIntoView({behavior:'smooth'});
 }
 upd();
 

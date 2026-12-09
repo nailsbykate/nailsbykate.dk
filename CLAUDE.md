@@ -17,7 +17,7 @@ Læs `OVERBLIK.md` for priser, tider, betingelser og beslutninger om siden.
 - Betingelser: `<div class="terms" id="terms">`.
 - Praktisk / spørgsmål: sektionen `id="info"`.
 - Banner øverst: `<div class="notice">`.
-- Booking: trin 1 vælger behandling/aftagning/design på siden, trin 2 viser Kates Cal.com-kalender (inline embed) med den rigtige varighed og forudfyldte svar. Arbejdstider, pauser og ledige tider styres i Cal.com.
+- Booking: trin 1 vælger behandling/aftagning/design, trin 2 viser egen kalender med ledige tider hentet direkte fra Cal.com (offentligt API, ingen nøgle), trin 3 kundens oplysninger, og bookingen oprettes i Cal.com via API. "Smart booking": kun tider, der ikke efterlader huller under `GAP` minutter (pt. 90) – midt i et ledigt stykke kun hele/halve timer. Arbejdstider, pauser og ledige tider styres stadig i Cal.com. Booking-svarenes navne i Cal.com: `Laengde`, `Design`, `aftagning`, `pris`, `betingelser`, `notes` + telefon som `attendee.phoneNumber`.
 
 ## Regler
 - Rør ikke `CNAME` og `.nojekyll`.
