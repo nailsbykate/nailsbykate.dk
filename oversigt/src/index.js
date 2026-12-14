@@ -119,6 +119,14 @@ async function aflys(env, b) {
   await cal(env, `/bookings/${b.uid}/cancel`, { method: "POST", body: JSON.stringify({ cancellationReason: String(b.grund || "Aflyst af Nails by Kate").slice(0, 300) }) });
   return { ok: true };
 }
+// Danske numre skrives som +45xxxxxxxx (Cal.com kræver landekode)
+function tlfNorm(x) {
+  let t = String(x || "").replace(/[^\d+]/g, "");
+  if (/^\d{8}$/.test(t)) t = "+45" + t;
+  else if (/^0045\d+$/.test(t)) t = "+" + t.slice(2);
+  else if (/^45\d{8}$/.test(t)) t = "+" + t;
+  return t;
+}
 async function flyt(env, b) {
   if (!uidOk(b.uid) || !/^\d{4}-\d{2}-\d{2}T/.test(b.start || "")) throw new Error("Ugyldig booking eller tid");
   const d = await cal(env, `/bookings/${b.uid}/reschedule`, { method: "POST", body: JSON.stringify({ start: new Date(b.start).toISOString(), reschedulingReason: String(b.grund || "Flyttet af Nails by Kate").slice(0, 300) }) });
@@ -163,11 +171,11 @@ async function opret(env, b) {
     else if (k === "design" && t.design) resp[f.slug] = svar.design;
     else if (k === "aftagning" && t.aftagning) resp[f.slug] = f.opts.find((o) => o.slice(0, 2).toLowerCase() === svar.aftagning.slice(0, 2).toLowerCase()) || svar.aftagning;
     else if (k === "notes" && b.note) resp[f.slug] = String(b.note).slice(0, 500);
-    else if (k === "attendeephonenumber" && b.tlf) resp[f.slug] = String(b.tlf).replace(/\s+/g, "");
+    else if (k === "attendeephonenumber" && b.tlf) resp[f.slug] = tlfNorm(b.tlf);
     else if (f.req && ["checkbox", "boolean"].includes(f.type)) resp[f.slug] = true;
   }
   const attendee = { name: navn, email: mail, timeZone: "Europe/Copenhagen", language: "da" };
-  if (b.tlf) attendee.phoneNumber = String(b.tlf).replace(/\s+/g, "");
+  if (b.tlf) attendee.phoneNumber = tlfNorm(b.tlf);
   const body = { start: new Date(b.start).toISOString(), eventTypeId: t.id, attendee, bookingFieldsResponses: resp, metadata: { kilde: "oversigt" } };
   if (t.varigheder.length > 1) body.lengthInMinutes = varighed(t, svar);
   const d = await cal(env, "/bookings", { method: "POST", body: JSON.stringify(body) });
