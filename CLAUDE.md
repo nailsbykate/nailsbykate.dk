@@ -8,6 +8,7 @@ Læs `OVERBLIK.md` for priser, tider, betingelser og beslutninger om siden.
 - `index.html` – hele siden (tekst, priser, booking, betingelser, stil og script i én fil).
 - `posts.json` – galleriet. Nyeste først. `level` er "I", "II", "III", "IIII" eller `null` (vises under "Flere sæt"). Siden viser selv maks 4 pr. level med "Se flere".
 - `oversigt/` – Kates private bookingoversigt (Cloudflare Worker, bygges automatisk fra denne mappe ved push). Beskyttet af Cloudflare Access (login med kode på mail). Priserne i `oversigt/src/index.js` (`PRIS`, `DESIGN`, `AFTAGNING_PRIS`) skal rettes, når priserne på siden ændres. Ingen nøgler i koden – Cal.com-nøglen ligger som hemmelighed i Cloudflare.
+- `aendr/index.html` – kundens side (nailsbykate.dk/aendr) til at flytte, aflyse eller rette sin booking. Taler med Workerens offentlige `/pub/`-ruter (kræver "Bypass"-regel i Cloudflare Access for stien `/pub/`). Kunden identificeres med mail + telefon. "Ret" = aflys + ny booking på samme tid (Cal.com kan ikke rette svar); går den nye ikke igennem, genskabes den gamle.
 - `img/` – billeder. `forside.jpg` er forsidebilledet, `kate.jpg` er billedet i "Om mig".
 
 ## Hvor ting står i index.html
