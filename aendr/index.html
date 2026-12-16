@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flyt, aflys eller ret din tid – Nails by Kate</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#5a4135">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#f8f3ed;--sand:#efe6dc;--linen:#e6d9cb;--mocha:#8a6a58;--cocoa:#5a4135;--ink:#2f2420;--blush:#e8c4b8;--rose:#c98f80;--white:#fffdfb;
+--serif:'Cormorant Garamond',Georgia,serif;--script:'Great Vibes',cursive;--sans:'Jost',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);font-weight:300;color:var(--ink);background:var(--cream);line-height:1.6;-webkit-font-smoothing:antialiased}
+header{border-bottom:1px solid rgba(138,106,88,.15);background:rgba(248,243,237,.9)}
+header .in{max-width:640px;margin:0 auto;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:var(--script);font-size:2rem;color:var(--cocoa);text-decoration:none}
+header a.back{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--cocoa);text-decoration:none}
+main{max-width:640px;margin:0 auto;padding:36px 20px 60px}
+h1{font-family:var(--serif);font-weight:500;color:var(--cocoa);font-size:2.2rem;line-height:1.1}
+.lead{color:#5f514b;margin:10px 0 26px}
+.card{background:var(--white);border-radius:22px;padding:24px;box-shadow:0 30px 60px -45px rgba(90,65,53,.45);margin-bottom:16px}
+label{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mocha);margin:0 0 6px}
+input,select{width:100%;border:1px solid var(--linen);background:var(--white);border-radius:12px;padding:12px 14px;font:inherit;font-size:1rem;color:var(--ink);outline:none;margin-bottom:14px}
+input:focus,select:focus{border-color:var(--rose)}
+.chk{display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:.95rem;color:var(--ink)}
+.chk input{width:auto;margin:0;accent-color:var(--cocoa)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;cursor:pointer;font-family:var(--sans);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;padding:13px 24px;border-radius:999px;background:var(--cocoa);color:var(--cream)}
+.btn.ghost{background:transparent;color:var(--cocoa);border:1px solid var(--cocoa)}
+.btn.red{background:transparent;color:#9b4a3a;border:1px solid #c9a196}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.err{color:#9b4a3a;font-size:.9rem;min-height:1.2em;margin-top:8px}
+.ok{color:#3f6b4a;font-size:.95rem;margin-top:8px}
+.b h2{font-family:var(--serif);font-weight:600;color:var(--cocoa);font-size:1.45rem}
+.b .when{font-size:1.05rem;margin:2px 0 4px}
+.b .det{color:#6b5a50;font-size:.92rem}
+.panel{border-top:1px solid var(--linen);margin-top:16px;padding-top:16px}
+.panel[hidden]{display:none}
+.times{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.times button{padding:11px 0;border:1px solid var(--linen);border-radius:12px;background:var(--white);cursor:pointer;font:inherit;font-size:.9rem}
+.times button:hover{border-color:var(--rose)}
+.muted{color:var(--mocha);font-size:.88rem}
+@media(max-width:480px){.times{grid-template-columns:repeat(3,1fr)}h1{font-size:1.9rem}}
+</style>
+</head>
+<body>
+<header><div class="in"><a class="logo" href="/">Nails by Kate</a><a class="back" href="/">Til forsiden</a></div></header>
+<main>
+  <h1>Flyt, aflys eller ret din tid</h1>
+  <p class="lead">Skriv den mail og det telefonnummer, du bookede med. Så finder jeg din booking.</p>
+
+  <div class="card" id="find">
+    <label for="mail">E-mail</label><input id="mail" type="email" autocomplete="email">
+    <label for="tlf">Telefon</label><input id="tlf" type="tel" inputmode="tel" autocomplete="tel">
+    <button class="btn" id="findBtn" type="button">Find min booking</button>
+    <div class="err" id="findErr"></div>
+  </div>
+
+  <div id="liste"></div>
+  <p class="muted">Vil du skifte til en helt anden behandling, så aflys din tid og <a href="/#booking" style="color:var(--cocoa)">book en ny</a>. Spørgsmål? Skriv til <a href="mailto:booking@nailsbykate.dk" style="color:var(--cocoa)">booking@nailsbykate.dk</a>.</p>
+</main>
+<script>
+const W='https://nailsbykate-oversigt.booking-16c.workers.dev';
+const GAP=90;   // samme "smart booking" som på forsiden: ingen huller under 90 min, midt i et ledigt stykke kun hele/halve timer
+const DESIGNS=['Intet design','Level I','Level II','Level III','Level IIII'];
+const DAGE=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],MDR=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0'),hm=d=>pad(d.getHours())+'.'+pad(d.getMinutes()),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dag=s=>{const d=new Date(s);return DAGE[d.getDay()]+' '+d.getDate()+'. '+MDR[d.getMonth()]+' kl. '+hm(d)};
+const kr=n=>n==null?'':n.toLocaleString('da-DK')+' kr.';
+let L=[],sidst={mail:'',tlf:''};
+
+async function api(path,body){
+  const r=await fetch(W+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const j=await r.json().catch(()=>({}));if(!r.ok||j.fejl)throw new Error(j.fejl||'Der skete en fejl. Prøv igen.');return j;
+}
+function smart(starts,D){
+  const t=starts.map(x=>new Date(x).getTime()).sort((a,b)=>a-b),M=60000,out=[];let i=0;
+  while(i<t.length){let j=i;while(j+1<t.length&&t[j+1]<=t[j]+D*M)j++;const a=t[i],b=t[j]+D*M,ok=[];
+    for(let k=i;k<=j;k++){const f=(t[k]-a)/M,e=(b-t[k]-D*M)/M;if((f===0||f>=GAP)&&(e===0||e>=GAP)&&(f===0||e===0||new Date(t[k]).getMinutes()%30===0))ok.push(t[k])}
+    out.push(...(ok.length?ok:[a]));i=j+1}
+  return out.map(x=>new Date(x));
+}
+async function find(){
+  const e=$('findErr'),btn=$('findBtn');e.textContent='';
+  sidst={mail:$('mail').value.trim(),tlf:$('tlf').value.trim()};
+  if(!sidst.mail||!sidst.tlf){e.textContent='Skriv både mail og telefonnummer.';return}
+  btn.disabled=true;btn.textContent='Søger …';
+  try{const j=await api('/pub/find',sidst);L=j.bookinger||[];vis();
+    if(!L.length)e.textContent='Jeg kunne ikke finde en kommende booking med den mail og det telefonnummer. Tjek, at det er dem, du bookede med.'}
+  catch(x){e.textContent=x.message}finally{btn.disabled=false;btn.textContent='Find min booking'}
+}
+function vis(){
+  $('liste').innerHTML=L.map((b,i)=>'<div class="card b" data-i="'+i+'"><h2>'+esc(b.behandling)+'</h2><div class="when">'+esc(dag(b.start).replace(/^./,c=>c.toUpperCase()))+'</div>'+
+   '<div class="det">'+esc([b.laengde,b.design&&b.design!=='Intet design'?b.design:'',/^ja/i.test(b.aftagning||'')?'med aftagning':''].filter(Boolean).join(' · '))+(b.pris!=null?' · '+kr(b.pris):'')+'</div>'+
+   '<div class="row"><button class="btn ghost" data-a="flyt">Flyt tid</button>'+(b.kan.items.length||b.kan.design||b.kan.aftagning?'<button class="btn ghost" data-a="ret">Ret behandling</button>':'')+'<button class="btn red" data-a="aflys">Aflys</button></div>'+
+   '<div class="panel" hidden></div><div class="err"></div></div>').join('');
+}
+$('findBtn').onclick=find;
+$('tlf').addEventListener('keydown',e=>{if(e.key==='Enter')find()});
+$('liste').addEventListener('click',async e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  const c=btn.closest('.b'),b=L[+c.dataset.i],P=c.querySelector('.panel'),E=c.querySelector('.err');E.textContent='';
+  const a=btn.dataset.a;
+  if(a==='flyt'){{const aaben=P.hidden||P.dataset.v!=='flyt';P.hidden=!aaben;P.dataset.v='flyt';if(!aaben)return}
+    const i=new Date();i.setDate(i.getDate()+1);
+    P.innerHTML='<label>Vælg ny dato</label><input type="date" min="'+ymd(i)+'" value="'+ymd(new Date(b.start)>i?new Date(b.start):i)+'"><div class="times"></div><p class="muted tm"></p>';
+    const inp=P.querySelector('input'),T=P.querySelector('.times'),m=P.querySelector('.tm');
+    const hentT=async()=>{T.innerHTML='';m.textContent='Henter ledige tider …';
+      try{const j=await api('/pub/ledige?'+new URLSearchParams({token:b.token,fra:inp.value,til:inp.value}));
+        const v=smart(j.dage[inp.value]||[],j.min||b.min||90);
+        m.textContent=v.length?'Vælg et tidspunkt:':'Ingen ledige tider den dag – prøv en anden dato.';
+        T.innerHTML=v.map(d=>'<button type="button" data-t="'+d.toISOString()+'">'+hm(d)+'</button>').join('')}
+      catch(x){m.textContent=x.message}};
+    inp.onchange=hentT;hentT();return}
+  if(btn.dataset.t){const ny=btn.dataset.t;
+    if(!confirm('Flyt din tid til '+dag(ny)+'?'))return;
+    P.innerHTML='<p class="muted">Flytter …</p>';
+    try{await api('/pub/flyt',{token:b.token,start:ny});P.innerHTML='<p class="ok">Din tid er flyttet til '+esc(dag(ny))+'. Du får en mail med den nye tid.</p>';setTimeout(find,2500)}
+    catch(x){P.innerHTML='';E.textContent=x.message}return}
+  if(a==='ret'){{const aaben=P.hidden||P.dataset.v!=='ret';P.hidden=!aaben;P.dataset.v='ret';if(!aaben)return}
+    const opt=(A,v)=>A.map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('');
+    P.innerHTML=(b.kan.items.length?'<label>Længde</label><select name="laengde">'+opt(b.kan.items,b.laengde)+'</select>':'')+
+     (b.kan.design?'<label>Design</label><select name="design">'+opt(DESIGNS,b.design||'Intet design')+'</select>':'')+
+     (b.kan.aftagning?'<label class="chk" style="margin-bottom:14px"><input type="checkbox" name="aft"'+(/^ja/i.test(b.aftagning||'')?' checked':'')+'> Gammelt sæt skal tages af først (+30 min)</label>':'')+
+     '<button class="btn" type="button" data-a="gem">Gem rettelse</button><p class="muted" style="margin-top:10px">Du beholder din tid. Bliver behandlingen længere, og er der ikke plads, forbliver din booking uændret.</p>';return}
+  if(a==='gem'){const q=n=>P.querySelector('[name='+n+']');
+    const d={token:b.token,laengde:q('laengde')?q('laengde').value:'',design:q('design')?q('design').value:'',aftagning:q('aft')?q('aft').checked:false};
+    btn.disabled=true;btn.textContent='Gemmer …';
+    try{const j=await api('/pub/ret',d);P.innerHTML='<p class="ok">Din booking er rettet'+(j.pris!=null?' – ny pris '+kr(j.pris):'')+'. Du får en ny bekræftelse på mail.</p>';setTimeout(find,2500)}
+    catch(x){btn.disabled=false;btn.textContent='Gem rettelse';E.textContent=x.message}return}
+  if(a==='aflys'){if(!confirm('Vil du aflyse din tid '+dag(b.start)+'?'))return;
+    btn.disabled=true;
+    try{await api('/pub/aflys',{token:b.token});c.innerHTML='<p class="ok">Din tid '+esc(dag(b.start))+' er aflyst. Du får en mail som bekræftelse.</p>'}
+    catch(x){btn.disabled=false;E.textContent=x.message}}
+});
+</script>
+</body>
+</html>
