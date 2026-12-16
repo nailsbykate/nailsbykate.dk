@@ -19,6 +19,8 @@ const CAL = "https://api.cal.com/v2/bookings";
 
 export default {
   async fetch(req, env) {
+    // Offentlige ruter til kundernes side nailsbykate.dk/aendr (uden Kates login – Access har en "Bypass"-regel for /pub/)
+    if (new URL(req.url).pathname.startsWith("/pub/")) return offentlig(req, env);
     const who = await verifyAccess(req, env);
     if (!who || who.fejl) return new Response("Ingen adgang. (" + ((who && who.fejl) || "ukendt") + ")", { status: 403, headers: { "content-type": "text/plain;charset=utf-8" } });
     const url = new URL(req.url);
@@ -41,6 +43,7 @@ export default {
         if (url.pathname === "/api/aflys") return json(await aflys(env, body));
         if (url.pathname === "/api/flyt") return json(await flyt(env, body));
         if (url.pathname === "/api/opret") return json(await opret(env, body));
+        if (url.pathname === "/api/ret") return json(await retBooking(env, body.uid, body));
       } catch (e) {
         return json({ fejl: String(e.message || e) }, 502);
       }
@@ -182,6 +185,139 @@ async function opret(env, b) {
   return { ok: true, uid: d && d.uid };
 }
 
+/* ---------- Ret behandling på en booking (Kate og kunden) ----------
+   Cal.com kan ikke rette svarene på en booking. Derfor: aflys den gamle og opret en ny på samme tid.
+   Går den nye ikke igennem (fx ikke plads til længere tid), genoprettes den gamle booking. */
+function prisTekst(slug, svar) {
+  const p = PRIS[slug];
+  if (!p) return "";
+  const grund = p.fast != null ? p.fast : p.items[svar.laengde];
+  const dele = [grund];
+  if (DESIGN[svar.design]) dele.push("design " + DESIGN[svar.design]);
+  if (/^ja/i.test(svar.aftagning || "")) dele.push("aftagning " + AFTAGNING_PRIS);
+  const i = pris(slug, svar);
+  return i == null ? "" : i.toLocaleString("da-DK") + " kr." + (dele.length > 1 ? " (" + dele.join(" + ") + ")" : "");
+}
+async function enBooking(env, uid) {
+  if (!uidOk(uid)) throw new Error("Ugyldig booking");
+  const b = await cal(env, `/bookings/${uid}`);
+  if (!b || /cancel|reject/i.test(b.status || "")) throw new Error("Bookingen findes ikke længere");
+  const L = await typer(env);
+  const et = b.eventTypeId || (b.eventType && b.eventType.id);
+  const t = L.find((x) => x.id === et || (b.eventType && x.slug === b.eventType.slug));
+  if (!t) throw new Error("Ukendt behandling");
+  if (!b.eventType) b.eventType = { slug: t.slug, id: t.id };
+  return { raw: b, t, r: ren(b) };
+}
+async function opretMed(env, t, start, person, svar, note, kilde) {
+  const resp = {};
+  for (const f of t.felter) {
+    const k = String(f.slug || "").toLowerCase();
+    if (k === "laengde" && svar.laengde) resp[f.slug] = svar.laengde;
+    else if (k === "design" && t.design) resp[f.slug] = svar.design || "Intet design";
+    else if (k === "aftagning" && t.aftagning) resp[f.slug] = f.opts.find((o) => o.slice(0, 2).toLowerCase() === (/^ja/i.test(svar.aftagning || "") ? "ja" : "ne")) || (/^ja/i.test(svar.aftagning || "") ? "Ja (+100 kr., +30 min)" : "Nej");
+    else if (k === "notes" && note) resp[f.slug] = String(note).slice(0, 500);
+    else if (k === "pris") resp[f.slug] = prisTekst(t.slug, svar);
+    else if (k === "attendeephonenumber" && person.tlf) resp[f.slug] = tlfNorm(person.tlf);
+    else if (f.req && ["checkbox", "boolean"].includes(f.type)) resp[f.slug] = true;
+  }
+  const attendee = { name: person.navn || "Kunde", email: person.mail || "booking@nailsbykate.dk", timeZone: "Europe/Copenhagen", language: "da" };
+  if (person.tlf) attendee.phoneNumber = tlfNorm(person.tlf);
+  const body = { start: new Date(start).toISOString(), eventTypeId: t.id, attendee, bookingFieldsResponses: resp, metadata: { kilde } };
+  if (t.varigheder.length > 1) body.lengthInMinutes = varighed(t, svar);
+  return cal(env, "/bookings", { method: "POST", body: JSON.stringify(body) });
+}
+async function retBooking(env, uid, nyt, kilde = "oversigt") {
+  const { t, r } = await enBooking(env, uid);
+  const svar = {
+    laengde: t.items.length ? (t.items.includes(nyt.laengde) ? nyt.laengde : r.laengde) : "",
+    design: t.design ? (DESIGN[nyt.design] != null ? nyt.design : r.design || "Intet design") : "",
+    aftagning: t.aftagning ? (nyt.aftagning ? "Ja (+100 kr., +30 min)" : "Nej") : "",
+  };
+  const person = { navn: r.navn, mail: r.mail, tlf: r.tlf };
+  const gammel = { laengde: r.laengde, design: r.design, aftagning: r.aftagning };
+  await cal(env, `/bookings/${uid}/cancel`, { method: "POST", body: JSON.stringify({ cancellationReason: "Behandlingen er rettet – ny bekræftelse følger" }) });
+  try {
+    const d = await opretMed(env, t, r.start, person, svar, r.note, kilde);
+    return { ok: true, uid: d && d.uid, pris: pris(t.slug, svar) };
+  } catch (e) {
+    try { await opretMed(env, t, r.start, person, gammel, r.note, kilde); } catch (_) { throw new Error("Rettelsen gik ikke igennem, og den gamle tid kunne ikke genskabes. Kontakt Kate."); }
+    throw new Error("Der er ikke plads til den længere behandling på dette tidspunkt. Bookingen er uændret – vælg i stedet en ny tid, eller skriv til Kate.");
+  }
+}
+
+/* ---------- Offentlig del: kunden finder, flytter, aflyser og retter sin booking ---------- */
+const PUB_ORIGINS = ["https://nailsbykate.dk", "https://www.nailsbykate.dk"];
+function cors(req) {
+  const o = req.headers.get("origin");
+  return { "access-control-allow-origin": PUB_ORIGINS.includes(o) ? o : PUB_ORIGINS[0], "access-control-allow-methods": "GET,POST,OPTIONS", "access-control-allow-headers": "content-type", "access-control-max-age": "86400", vary: "origin" };
+}
+const enc = new TextEncoder();
+const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function hmac(env, txt) {
+  const k = await crypto.subtle.importKey("raw", enc.encode("nbk-pub|" + (env.CAL_API_KEY || "")), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return b64(await crypto.subtle.sign("HMAC", k, enc.encode(txt)));
+}
+async function lavToken(env, uid) {
+  const exp = Math.floor(Date.now() / 1000) + 2 * 3600;
+  return `${uid}.${exp}.${await hmac(env, uid + "." + exp)}`;
+}
+async function tjekToken(env, tok) {
+  const [uid, exp, sig] = String(tok || "").split(".");
+  if (!uidOk(uid) || !/^\d+$/.test(exp || "") || +exp * 1000 < Date.now()) throw new Error("Siden er udløbet – søg din booking frem igen.");
+  if (sig !== (await hmac(env, uid + "." + exp))) throw new Error("Ugyldig forespørgsel");
+  return uid;
+}
+const sidste8 = (t) => String(t || "").replace(/\D/g, "").slice(-8);
+async function offentlig(req, env) {
+  const h = cors(req);
+  const svar = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store", ...h } });
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
+  const url = new URL(req.url), p = url.pathname;
+  try {
+    if (p === "/pub/ledige") {
+      const uid = await tjekToken(env, url.searchParams.get("token"));
+      const { t, r } = await enBooking(env, uid);
+      const fra = url.searchParams.get("fra"), til = url.searchParams.get("til");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(fra || "") || !/^\d{4}-\d{2}-\d{2}$/.test(til || "")) throw new Error("Ugyldig periode");
+      const q = new URLSearchParams({ eventTypeId: String(t.id), start: fra, end: til, timeZone: "Europe/Copenhagen" });
+      if (t.varigheder.length > 1) q.set("duration", String(r.min || varighed(t, r)));
+      const d = await cal(env, `/slots?${q}`, {}, "2024-09-04");
+      const dage = {};
+      for (const [k, v] of Object.entries(d || {})) dage[k] = (v || []).map((x) => x.start || x.time).filter(Boolean);
+      return svar({ min: r.min, dage });
+    }
+    if (req.method !== "POST") return svar({ fejl: "Forkert metode" }, 405);
+    if (!PUB_ORIGINS.includes(req.headers.get("origin") || "")) return svar({ fejl: "Afvist" }, 403);
+    const b = await req.json().catch(() => ({}));
+    if (p === "/pub/find") {
+      const mail = String(b.mail || "").trim().toLowerCase(), tlf = sidste8(b.tlf);
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail) || tlf.length !== 8) throw new Error("Skriv den mail og det telefonnummer, du bookede med.");
+      const L = (await hent(env, { status: "upcoming", attendeeEmail: mail }).catch(() => hent(env, { status: "upcoming" })))
+        .filter((x) => !/cancel|reject/i.test(x.status || "")).map(ren)
+        .filter((x) => x.mail.toLowerCase() === mail && sidste8(x.tlf) === tlf);
+      const typerL = await typer(env);
+      const ud = [];
+      for (const x of L) {
+        const t = typerL.find((y) => y.id === x.eventTypeId) || {};
+        ud.push({ token: await lavToken(env, x.uid), behandling: x.behandling, start: x.start, slut: x.slut, min: x.min, laengde: x.laengde, design: x.design, aftagning: x.aftagning, pris: x.pris,
+          kan: { items: t.items || [], design: !!t.design, aftagning: !!t.aftagning } });
+      }
+      return svar({ bookinger: ud });
+    }
+    const uid = await tjekToken(env, b.token);
+    if (p === "/pub/aflys") return svar(await aflys(env, { uid, grund: "Aflyst af kunden" + (b.grund ? ": " + String(b.grund).slice(0, 200) : "") }));
+    if (p === "/pub/flyt") {
+      await enBooking(env, uid);
+      return svar(await flyt(env, { uid, start: b.start, grund: "Flyttet af kunden" }));
+    }
+    if (p === "/pub/ret") return svar(await retBooking(env, uid, b, "kunde"));
+    return svar({ fejl: "Ikke fundet" }, 404);
+  } catch (e) {
+    return svar({ fejl: String(e.message || e) }, 400);
+  }
+}
+
 // Private aftaler fra Kates Hotmail/Outlook-kalender (forbundet i Cal.com). Kun optaget-tider, ingen detaljer.
 async function privat(env, q) {
   const fra = q.get("fra"), til = q.get("til");
@@ -313,7 +449,7 @@ function kpi(){const i=dk(new Date()),us=ugeStart(),ue=ugeSlut(),m=i.slice(0,7);
  +k('Bookinger i alt',alle.length,kr(sum(alle))+' · '+D.tidligere.length+' afholdt');}
 function kort(b){const det=[b.laengde,b.design&&b.design!=='Intet design'?b.design:'',/^ja/i.test(b.aftagning)?'med aftagning':''].filter(Boolean).join(' · ');
  return '<div class="b"><div class="top"><div class="tid">'+(vis!=='kommende'?esc(new Date(b.start).toLocaleDateString('da-DK',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Copenhagen'}))+' · ':'')+kl(b.start)+'–'+kl(b.slut)+'</div><div class="pr">'+(b.pris==null?'<span style="color:var(--mocha);font-weight:400">pris ukendt</span>':kr(b.pris))+'</div></div><div class="nv">'+esc(b.navn||'Ukendt')+'</div><div class="det">'+esc(b.behandling)+(det?' · '+esc(det):'')+'</div>'+(b.note?'<div class="note">'+esc(b.note)+'</div>':'')+((b.andet||[]).length?'<div class="det">'+b.andet.map(a=>esc(a[0])+': '+esc(a[1])).join(' · ')+'</div>':'')+
- '<div class="act">'+(b.tlf?'<a href="tel:'+esc(b.tlf)+'">Ring '+esc(b.tlf)+'</a><a href="sms:'+esc(b.tlf)+'">SMS</a>':'')+(b.mail?'<a href="mailto:'+esc(b.mail)+'">Mail</a>':'')+(vis==='kommende'||(vis==='kal'&&new Date(b.start)>Date.now())?'<button type="button" data-flyt="'+esc(b.uid)+'">Flyt tid</button><button type="button" data-aflys="'+esc(b.uid)+'">Aflys</button>':'')+'</div>'+(b.booket?'<div class="bk">Booket '+esc(new Date(b.booket).toLocaleDateString('da-DK',{day:'numeric',month:'short'}))+'</div>':'')+'<div class="panel" id="p-'+esc(b.uid)+'"></div></div>';}
+ '<div class="act">'+(b.tlf?'<a href="tel:'+esc(b.tlf)+'">Ring '+esc(b.tlf)+'</a><a href="sms:'+esc(b.tlf)+'">SMS</a>':'')+(b.mail?'<a href="mailto:'+esc(b.mail)+'">Mail</a>':'')+(vis==='kommende'||(vis==='kal'&&new Date(b.start)>Date.now())?'<button type="button" data-flyt="'+esc(b.uid)+'">Flyt tid</button><button type="button" data-ret="'+esc(b.uid)+'">Ret</button><button type="button" data-aflys="'+esc(b.uid)+'">Aflys</button>':'')+'</div>'+(b.booket?'<div class="bk">Booket '+esc(new Date(b.booket).toLocaleDateString('da-DK',{day:'numeric',month:'short'}))+'</div>':'')+'<div class="panel" id="p-'+esc(b.uid)+'"></div></div>';}
 function liste(){const q=(document.getElementById('sog').value||'').trim().toLowerCase();
  if(vis==='kal')return visKal(document.getElementById('liste'));
  if(vis==='kunder')return visKunder(document.getElementById('liste'),q);
@@ -418,6 +554,17 @@ document.getElementById('liste').addEventListener('click',async e=>{const t=e.ta
  if(t.dataset.ny){const P=t.closest('.panel'),u=P.id.slice(2),b=find(u),ny=t.dataset.ny;
   if(!confirm('Flyt '+(b.navn||'kunden')+' fra '+dag(b.start)+' kl. '+kl(b.start)+' til '+dag(ny)+' kl. '+kl(ny)+'? Kunden får automatisk besked.'))return;
   P.innerHTML='<p class="msg">Flytter …</p>';try{await post('/api/flyt',{uid:u,start:ny});P.innerHTML='<p class="msg">Flyttet ✓</p>';setTimeout(hent,1200)}catch(e){P.innerHTML='<p class="msg">Kunne ikke flytte: '+esc(e.message)+'</p>'}return}
+ if(t.dataset.ret){const u=t.dataset.ret,P=document.getElementById('p-'+u),b=find(u);if(P.innerHTML){P.innerHTML='';return}
+  P.innerHTML='<p class="msg">Henter …</p>';let T;try{T=await hentTyper()}catch(e){P.innerHTML='<p class="msg">Fejl: '+esc(e.message)+'</p>';return}
+  const ty=T.find(x=>x.id===b.eventTypeId);if(!ty){P.innerHTML='<p class="msg">Denne booking kan kun rettes i Cal.com.</p>';return}
+  const opt=(L,v)=>L.map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('');
+  P.innerHTML='<div class="nf">'+(ty.items.length?'<label>Længde<select name="laengde">'+opt(ty.items,b.laengde)+'</select></label>':'')+(ty.design?'<label>Design<select name="design">'+opt(DESIGNS,b.design||'Intet design')+'</select></label>':'')+
+   (ty.aftagning?'<label class="chk"><input type="checkbox" name="aft"'+(/^ja/i.test(b.aftagning||'')?' checked':'')+'> Med aftagning (+30 min)</label>':'')+
+   (ty.items.length||ty.design||ty.aftagning?'<div class="act"><button type="button" data-retgem="'+esc(u)+'">Gem rettelse</button></div><p class="msg">Tiden beholdes. Kunden får en ny bekræftelse. Bliver behandlingen længere, og er der ikke plads, forbliver bookingen uændret.</p>':'<p class="msg">Der er intet at rette for denne behandling.</p>')+'</div>';return}
+ if(t.dataset.retgem){const u=t.dataset.retgem,P=document.getElementById('p-'+u),q=n=>P.querySelector('[name='+n+']');
+  const d={uid:u,laengde:q('laengde')?q('laengde').value:'',design:q('design')?q('design').value:'',aftagning:q('aft')?q('aft').checked:false};
+  if(!confirm('Gem rettelsen? Kunden får en ny bekræftelse.'))return;
+  P.innerHTML='<p class="msg">Retter …</p>';try{const j=await post('/api/ret',d);P.innerHTML='<p class="msg">Rettet ✓'+(j.pris!=null?' Ny pris: '+kr(j.pris):'')+'</p>';setTimeout(hent,1500)}catch(e){P.innerHTML='<p class="msg">'+esc(e.message)+'</p>'}return}
  if(t.dataset.aflys){const u=t.dataset.aflys,b=find(u),P=document.getElementById('p-'+u);
   const g=prompt('Aflys '+(b.navn||'kunden')+' '+dag(b.start)+' kl. '+kl(b.start)+'? Kunden får automatisk besked. Skriv evt. en kort besked til kunden:','');if(g===null)return;
   P.innerHTML='<p class="msg">Aflyser …</p>';try{await post('/api/aflys',{uid:u,grund:g||'Aflyst af Nails by Kate'});P.innerHTML='<p class="msg">Aflyst ✓</p>';setTimeout(hent,1200)}catch(e){P.innerHTML='<p class="msg">Kunne ikke aflyse: '+esc(e.message)+'</p>'}}});
