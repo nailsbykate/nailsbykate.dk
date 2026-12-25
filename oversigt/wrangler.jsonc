@@ -11,5 +11,9 @@
     "TEAM_DOMAIN": "https://black-poetry-e9f0.cloudflareaccess.com",
     "POLICY_AUD": "de511f179e1ae15713a80e9120dacde3989fdcc7665cee62b7a73718f3b8ed71",
     "TILLADTE_MAILS": "booking@nailsbykate.dk"
-  }
+  },
+  // Lager til regnskabet (betalinger, udgifter og bilag)
+  "kv_namespaces": [
+    { "binding": "REGNSKAB", "id": "81a12b0794ab4713a85518078057da43" }
+  ]
 }
