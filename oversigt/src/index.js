@@ -36,6 +36,8 @@ export default {
         if (url.pathname === "/api/ledige") return json(await ledige(env, url.searchParams));
         if (url.pathname === "/api/typer") return json(await typer(env));
         if (url.pathname === "/api/privat") return json(await privat(env, url.searchParams));
+        if (url.pathname === "/api/regnskab") return json(await regnskabHent(env, url.searchParams.get("aar")));
+        if (url.pathname === "/api/bilag") return await visBilag(env, url.searchParams.get("id"));
         if (req.method !== "POST") return json({ fejl: "Forkert metode" }, 405);
         // beskyttelse mod forfalskede forespørgsler fra andre sider
         if (req.headers.get("x-nbk") !== "1" || (req.headers.get("origin") && req.headers.get("origin") !== url.origin)) return json({ fejl: "Afvist" }, 403);
@@ -44,6 +46,8 @@ export default {
         if (url.pathname === "/api/flyt") return json(await flyt(env, body));
         if (url.pathname === "/api/opret") return json(await opret(env, body));
         if (url.pathname === "/api/ret") return json(await retBooking(env, body.uid, body));
+        if (url.pathname === "/api/betaling") return json(await betaling(env, body));
+        if (url.pathname === "/api/udgift") return json(await udgift(env, body));
       } catch (e) {
         return json({ fejl: String(e.message || e) }, 502);
       }
@@ -318,6 +322,64 @@ async function offentlig(req, env) {
   }
 }
 
+/* ---------- Regnskab: betalinger og udgifter (Cloudflare KV "REGNSKAB", én nøgle pr. år) ---------- */
+const BETALINGSMAADER = ["kontant", "mobilepay"];
+async function regnskabHent(env, aar) {
+  if (!env.REGNSKAB) throw new Error("Regnskabets lager er ikke sat op endnu.");
+  if (!/^\d{4}$/.test(String(aar || ""))) throw new Error("Ugyldigt år");
+  const d = await env.REGNSKAB.get("aar:" + aar, "json");
+  return d || { betalinger: {}, udgifter: [] };
+}
+async function betaling(env, b) {
+  const dato = String(b.dato || "").slice(0, 10), aar = dato.slice(0, 4);
+  if (!uidOk(b.uid) || !/^\d{4}-\d{2}-\d{2}$/.test(dato)) throw new Error("Ugyldig booking");
+  const d = await regnskabHent(env, aar);
+  if (!b.metode) delete d.betalinger[b.uid];
+  else {
+    if (!BETALINGSMAADER.includes(b.metode)) throw new Error("Ugyldig betalingsmåde");
+    const belob = Math.round(Number(b.belob));
+    if (!(belob >= 0 && belob < 100000)) throw new Error("Ugyldigt beløb");
+    d.betalinger[b.uid] = { metode: b.metode, belob, dato, navn: String(b.navn || "").slice(0, 80), behandling: String(b.behandling || "").slice(0, 80) };
+  }
+  await env.REGNSKAB.put("aar:" + aar, JSON.stringify(d));
+  return { ok: true };
+}
+async function visBilag(env, id) {
+  if (!env.REGNSKAB || !/^[0-9a-f-]{36}$/.test(id || "")) return new Response("Ikke fundet", { status: 404 });
+  const { value, metadata } = await env.REGNSKAB.getWithMetadata("bilag:" + id, "arrayBuffer");
+  if (!value) return new Response("Ikke fundet", { status: 404 });
+  return new Response(value, { headers: { "content-type": (metadata && metadata.type) || "application/octet-stream", "cache-control": "private, max-age=3600" } });
+}
+async function udgift(env, b) {
+  const dato = String(b.dato || "").slice(0, 10), aar = dato.slice(0, 4);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dato)) throw new Error("Ugyldig dato");
+  const d = await regnskabHent(env, aar);
+  if (b.slet) {
+    const x = d.udgifter.find((y) => y.id === b.slet);
+    if (x && x.bilag) await env.REGNSKAB.delete("bilag:" + x.bilag);
+    d.udgifter = d.udgifter.filter((y) => y.id !== b.slet);
+  }
+  else {
+    const belob = Math.round(Number(String(b.belob).replace(",", ".")) * 100) / 100;
+    if (!(belob > 0 && belob < 1000000)) throw new Error("Ugyldigt beløb");
+    const tekst = String(b.tekst || "").trim().slice(0, 120);
+    if (!tekst) throw new Error("Skriv hvad udgiften er");
+    const id = crypto.randomUUID();
+    let bilag = null;
+    if (b.bilag && b.bilag.data) {
+      const type = b.bilag.type === "application/pdf" ? "application/pdf" : "image/jpeg";
+      const bytes = Uint8Array.from(atob(String(b.bilag.data)), (c) => c.charCodeAt(0));
+      if (bytes.length > 8e6) throw new Error("Bilaget er for stort (maks 8 MB)");
+      bilag = id;
+      await env.REGNSKAB.put("bilag:" + id, bytes, { metadata: { type } });
+    }
+    d.udgifter.push({ id, dato, tekst, belob, kategori: String(b.kategori || "Andet").slice(0, 40), bilag });
+    d.udgifter.sort((x, y) => x.dato.localeCompare(y.dato));
+  }
+  await env.REGNSKAB.put("aar:" + aar, JSON.stringify(d));
+  return { ok: true };
+}
+
 // Private aftaler fra Kates Hotmail/Outlook-kalender (forbundet i Cal.com). Kun optaget-tider, ingen detaljer.
 async function privat(env, q) {
   const fra = q.get("fra"), til = q.get("til");
@@ -413,7 +475,7 @@ main{max-width:760px;margin:0 auto;padding:14px}
 .k{background:var(--white);border:1px solid var(--linen);border-radius:14px;padding:10px 12px}.k small{color:var(--mocha);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .k b{display:block;font:500 24px/1.2 var(--sans);color:var(--cocoa)}.k span{font-size:13px;color:var(--mocha)}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.links a{flex:1;min-width:140px;text-align:center;background:var(--white);border:1px solid var(--linen);border-radius:999px;padding:9px 12px;color:var(--cocoa);text-decoration:none;font-weight:500;font-size:14px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}@media(min-width:620px){.tabs{grid-template-columns:repeat(5,1fr)}}.kal{background:var(--white);border:1px solid var(--linen);border-radius:14px;padding:10px;margin:4px 0 6px}.kh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 8px}.kh div{text-align:center}.kh b{display:block;font:600 21px/1.2 var(--serif);color:var(--cocoa);font-variant-numeric:lining-nums}.kh span{font-size:13px;color:var(--mocha)}.kh button{border:1px solid var(--linen);background:var(--cream);color:var(--cocoa);border-radius:999px;width:38px;height:38px;font-size:20px}.kg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.kw{text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mocha);padding:2px 0}.kd{min-height:58px;border:1px solid var(--linen);border-radius:8px;background:var(--cream);padding:3px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;font:inherit;text-align:left;overflow:hidden;color:var(--ink)}.kd.tom{border:0;background:none}.kd.har{background:#f3e9df}.kd.idag{border-color:var(--cocoa)}.kd.valgt{background:var(--cocoa);color:var(--white)}.kd.valgt .kx,.kd.valgt .kc{color:var(--white)}.panel.b:empty{display:none}.nf{display:grid;gap:8px}.nf label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mocha)}.nf label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px}.nf select,.nf input:not([type=checkbox]){font:inherit;font-size:15px;color:var(--ink);padding:8px 10px;border:1px solid var(--linen);border-radius:10px;background:var(--white)}.nf input[type=checkbox]{width:18px;height:18px}.kp{font-size:10px;line-height:1.3;color:#fff;background:#6f8597;border-radius:999px;padding:0 6px;margin-top:1px}.b.priv{background:#eef2f5;border-color:#c9d4dd;border-left:4px solid #6f8597}.b.priv .tid{color:#4d6375}.kleg{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--mocha);margin:0 0 6px}.kleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.kn{font-size:13px;font-weight:500}.kc{font-size:11px;font-weight:500;color:var(--cocoa)}.kx{font-size:10px;line-height:1.2;color:var(--mocha);white-space:nowrap}@media(max-width:420px){.kx{display:none}.kd{min-height:46px;align-items:center}.kc{background:var(--cocoa);color:var(--white);border-radius:999px;padding:0 6px}.kd.valgt .kc{background:var(--white);color:var(--cocoa)}}.tabs button{flex:1;border:1px solid var(--linen);background:var(--white);color:var(--cocoa);border-radius:999px;padding:8px;font:500 14px var(--sans)}.tabs button[aria-pressed=true]{background:var(--cocoa);color:var(--white);border-color:var(--cocoa)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}@media(min-width:620px){.tabs{grid-template-columns:repeat(6,1fr)}}.kal{background:var(--white);border:1px solid var(--linen);border-radius:14px;padding:10px;margin:4px 0 6px}.kh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 8px}.kh div{text-align:center}.kh b{display:block;font:600 21px/1.2 var(--serif);color:var(--cocoa);font-variant-numeric:lining-nums}.kh span{font-size:13px;color:var(--mocha)}.kh button{border:1px solid var(--linen);background:var(--cream);color:var(--cocoa);border-radius:999px;width:38px;height:38px;font-size:20px}.kg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.kw{text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mocha);padding:2px 0}.kd{min-height:58px;border:1px solid var(--linen);border-radius:8px;background:var(--cream);padding:3px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;font:inherit;text-align:left;overflow:hidden;color:var(--ink)}.kd.tom{border:0;background:none}.kd.har{background:#f3e9df}.kd.idag{border-color:var(--cocoa)}.kd.valgt{background:var(--cocoa);color:var(--white)}.kd.valgt .kx,.kd.valgt .kc{color:var(--white)}.panel.b:empty{display:none}.nf{display:grid;gap:8px}.nf label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mocha)}.nf label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px}.nf select,.nf input:not([type=checkbox]){font:inherit;font-size:15px;color:var(--ink);padding:8px 10px;border:1px solid var(--linen);border-radius:10px;background:var(--white)}.nf input[type=checkbox]{width:18px;height:18px}.kp{font-size:10px;line-height:1.3;color:#fff;background:#6f8597;border-radius:999px;padding:0 6px;margin-top:1px}.b.priv{background:#eef2f5;border-color:#c9d4dd;border-left:4px solid #6f8597}.b.priv .tid{color:#4d6375}.kleg{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--mocha);margin:0 0 6px}.kleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.kn{font-size:13px;font-weight:500}.kc{font-size:11px;font-weight:500;color:var(--cocoa)}.kx{font-size:10px;line-height:1.2;color:var(--mocha);white-space:nowrap}@media(max-width:420px){.kx{display:none}.kd{min-height:46px;align-items:center}.kc{background:var(--cocoa);color:var(--white);border-radius:999px;padding:0 6px}.kd.valgt .kc{background:var(--white);color:var(--cocoa)}}.tabs button{flex:1;border:1px solid var(--linen);background:var(--white);color:var(--cocoa);border-radius:999px;padding:8px;font:500 14px var(--sans)}.tabs button[aria-pressed=true]{background:var(--cocoa);color:var(--white);border-color:var(--cocoa)}
 h2{font:600 21px/1.2 var(--serif);font-variant-numeric:lining-nums;color:var(--cocoa);margin:18px 2px 8px;display:flex;justify-content:space-between;align-items:baseline}h2 span{font:400 13px var(--sans);color:var(--mocha)}
 .b{background:var(--white);border:1px solid var(--linen);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .top{display:flex;justify-content:space-between;gap:10px}.tid{font-weight:500;color:var(--cocoa)}.pr{font-weight:500;white-space:nowrap}
@@ -421,12 +483,12 @@ h2{font:600 21px/1.2 var(--serif);font-variant-numeric:lining-nums;color:var(--c
 .act{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.act button{font:inherit;font-size:13px;color:var(--cocoa);border:1px solid var(--cocoa);border-radius:999px;padding:5px 11px;background:var(--white)}.act button[data-aflys]{border-color:#b9a08f;color:#7a4a3a}.bk{font-size:12px;color:var(--mocha);margin-top:6px}.panel:empty{display:none}.panel{margin-top:10px;border-top:1px dashed var(--linen);padding-top:10px}.panel input{font:inherit;padding:7px 10px;border:1px solid var(--linen);border-radius:10px;background:var(--white)}.slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.slots button{font:inherit;font-size:14px;border:1px solid var(--linen);background:var(--cream);border-radius:10px;padding:6px 10px;color:var(--ink)}.msg{font-size:14px;color:var(--mocha);margin-top:6px}.act a{font-size:13px;color:var(--cocoa);border:1px solid var(--linen);border-radius:999px;padding:5px 11px;text-decoration:none;background:var(--cream)}
 .tom,.fejl{text-align:center;color:var(--mocha);padding:30px 10px}.fejl{color:#8a3b12}
 footer{text-align:center;color:var(--mocha);font-size:12px;padding:20px 10px 40px}
-</style></head><body>
+.rg-top{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:4px 0 10px}.rg-top select,.rg-ny input,.rg-ny select,.rg-bet input{font:inherit;padding:8px 10px;border:1px solid var(--linen);border-radius:10px;background:var(--white)}.rg-top button,.rg-ny button,.rg-bet button{font:inherit;font-size:.85rem;padding:8px 12px;border-radius:999px;border:1px solid var(--cocoa);background:var(--white);color:var(--cocoa);cursor:pointer}.rg-ny button{background:var(--cocoa);color:var(--cream)}.rg-skat{background:var(--white);border-radius:16px;padding:14px 16px;margin:10px 0}.rg-skat p{margin:6px 0 0}.lille{font-size:.85rem;color:var(--mocha)}.rg-h{font-family:var(--serif);color:var(--cocoa);margin:18px 0 6px}.rg-row{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--white);border-radius:14px;padding:10px 14px;margin:6px 0}.rg-row small{color:var(--mocha)}.rg-bet{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.rg-bet input{width:84px}.rg-ok{white-space:nowrap;text-align:right}.lnk{background:none;border:0;color:var(--mocha);text-decoration:underline;cursor:pointer;font:inherit;font-size:.85rem}.rg-ny{display:grid;gap:8px;grid-template-columns:1fr 1fr}.rg-ny input,.rg-ny select{width:100%;box-sizing:border-box;min-width:0}#uFejl:empty{display:none}.rg-ny #uTekst,.rg-ny .rg-fil,.rg-ny button{grid-column:1/-1}.rg-fil{font-size:.85rem;color:var(--mocha);display:grid;gap:4px}@media(max-width:520px){.rg-row{flex-direction:column;align-items:flex-start}.rg-bet,.rg-ok{justify-content:flex-start;text-align:left}}</style></head><body>
 <header><h1>Mine bookinger</h1><p id="hentet">Henter …</p></header>
 <main>
 <div class="kpi" id="kpi"></div>
 <div class="links"><a href="https://app.cal.com/bookings/upcoming" target="_blank" rel="noopener">Åbn Cal.com</a><a href="https://app.cal.com/availability" target="_blank" rel="noopener">Ret arbejdstider og fridage</a></div>
-<div class="tabs"><button type="button" data-v="kommende" aria-pressed="true">Kommende</button><button type="button" data-v="kal" aria-pressed="false">Kalender</button><button type="button" data-v="tidligere" aria-pressed="false">Historik</button><button type="button" data-v="kunder" aria-pressed="false">Kunder</button><button type="button" data-v="opfyld" aria-pressed="false">Opfyldning</button></div>
+<div class="tabs"><button type="button" data-v="kommende" aria-pressed="true">Kommende</button><button type="button" data-v="kal" aria-pressed="false">Kalender</button><button type="button" data-v="tidligere" aria-pressed="false">Historik</button><button type="button" data-v="kunder" aria-pressed="false">Kunder</button><button type="button" data-v="opfyld" aria-pressed="false">Opfyldning</button><button type="button" data-v="regnskab" aria-pressed="false">Regnskab</button></div>
 <input id="sog" type="search" placeholder="Søg på navn, telefon eller mail" autocomplete="off" style="width:100%;font:inherit;padding:10px 14px;border:1px solid var(--linen);border-radius:999px;background:var(--white);margin:0 0 6px">
 <div id="liste"><p class="tom">Henter bookinger …</p></div>
 </main>
@@ -454,6 +516,7 @@ function liste(){const q=(document.getElementById('sog').value||'').trim().toLow
  if(vis==='kal')return visKal(document.getElementById('liste'));
  if(vis==='kunder')return visKunder(document.getElementById('liste'),q);
  if(vis==='opfyld')return visOpfyld(document.getElementById('liste'),q);
+ if(vis==='regnskab')return visRegnskab(document.getElementById('liste'));
  let L=vis==='kommende'?D.kommende:[...D.tidligere].sort((a,b)=>b.start.localeCompare(a.start));
  if(q)L=L.filter(b=>[b.navn,b.tlf,b.mail].join(' ').toLowerCase().includes(q));
  const el=document.getElementById('liste');
@@ -539,6 +602,61 @@ async function hent(){try{const r=await fetch('/api/bookinger',{cache:'no-store'
  catch(e){document.getElementById('liste').innerHTML='<p class="fejl">Kunne ikke hente bookinger: '+esc(e.message)+'</p>';document.getElementById('hentet').textContent='Ikke opdateret'}}
 const post=async(u,d)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json','x-nbk':'1'},credentials:'same-origin',body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));if(!r.ok||j.fejl)throw new Error(j.fejl||('Fejl '+r.status));return j};
 const find=u=>D.kommende.find(b=>b.uid===u);
+/* ---------- Regnskab ---------- */
+const AM_FRA_AAR=2027; // AM-bidrag af B-indkomst fra det år Kate fylder 18
+const KATEGORIER=['Materialer (gel, negle, farver)','Værktøj og udstyr','Uddannelse og kurser','Kørsel','Markedsføring','Andet'];
+const rg={aar:null,cache:{},fejl:''};
+const iaar=()=>Number(dk(new Date()).slice(0,4));
+async function rgHent(aar,tving){if(rg.cache[aar]&&!tving)return rg.cache[aar];const r=await fetch('/api/regnskab?aar='+aar,{cache:'no-store',credentials:'same-origin'});const j=await r.json().catch(()=>({}));if(!r.ok||j.fejl)throw new Error(j.fejl||('Fejl '+r.status));rg.cache[aar]=j;return j}
+async function visRegnskab(el){
+ if(!rg.aar)rg.aar=iaar();
+ const aar=rg.aar,nu=new Date().toISOString();
+ const aarene=[...new Set([iaar(),...D.tidligere.map(b=>Number(dk(b.start).slice(0,4)))])].sort();
+ el.innerHTML='<p class="tom">Henter regnskab …</p>';
+ let R;try{R=await rgHent(aar)}catch(e){el.innerHTML='<p class="fejl">Regnskabet kunne ikke hentes: '+esc(e.message)+'</p>';return}
+ if(vis!=='regnskab'||rg.aar!==aar)return;
+ const B=[...D.tidligere,...D.kommende].filter(b=>b.start<=nu&&dk(b.start).slice(0,4)===String(aar)).sort((a,b)=>b.start.localeCompare(a.start));
+ const bet=R.betalinger||{},U=R.udgifter||[];
+ const vals=Object.values(bet),kont=vals.filter(x=>x.metode==='kontant').reduce((a,x)=>a+x.belob,0),mp=vals.filter(x=>x.metode==='mobilepay').reduce((a,x)=>a+x.belob,0);
+ const ind=kont+mp,udg=Math.round(U.reduce((a,x)=>a+x.belob,0)*100)/100,over=Math.round((ind-udg)*100)/100,mangler=B.filter(b=>!bet[b.uid]).length;
+ const am=aar>=AM_FRA_AAR,rub=am?'rubrik 15':'rubrik 20';
+ const k=(t,v,s)=>'<div class="k"><small>'+t+'</small><b>'+v+'</b><span>'+(s||'')+'</span></div>';
+ let h='<div class="rg-top"><label>År <select id="rgAar">'+aarene.map(y=>'<option'+(y===aar?' selected':'')+'>'+y+'</option>').join('')+'</select></label><button type="button" id="rgCsv">Hent som regneark</button></div>';
+ h+='<div class="kpi">'+k('Indtægt',kr(ind),'kontant '+kr(kont)+' · MobilePay '+kr(mp))+k('Udgifter',kr(udg),U.length+' bilag')+k('Overskud',kr(over),'indtægt minus udgifter')+k('Mangler betaling',mangler,mangler?'marker dem nedenfor':'alle er registreret')+'</div>';
+ h+='<div class="rg-skat"><b>Til årsopgørelsen '+aar+'</b><p>Overskud: <b>'+kr(Math.max(0,over))+'</b> skrives i <b>'+rub+'</b> ('+(am?'personlig indkomst med AM-bidrag':'personlig indkomst uden AM-bidrag')+').'+(am?' AM-bidrag 8 % ≈ '+kr(Math.round(Math.max(0,over)*0.08))+'.':'')+'</p><p class="lille">Overskuddet tæller med i din samlede indkomst (frikort). Ved underskud skrives 0 – et underskud kan ikke trækkes fra anden indkomst.'+(ind>=40000?' <b>Du nærmer dig momsgrænsen på 50.000 kr. om året – tal med Skat eller en revisor.</b>':'')+'</p></div>';
+ h+='<h3 class="rg-h">Betalinger</h3>';
+ h+=B.length?B.map(b=>{const p=bet[b.uid];const det=[b.behandling,b.laengde,b.design&&b.design!=='Intet design'?b.design:'',/^ja/i.test(b.aftagning||'')?'med aftagning':''].filter(Boolean).join(' · ');return '<div class="rg-row"><div><b>'+esc(b.navn||'Ukendt kunde')+'</b>'+(b.tlf?' · '+esc(b.tlf):'')+'<br><small>'+esc(rgDag(b.start))+'</small><br><small>'+esc(det)+' · '+kr(b.pris)+'</small></div>'+(p?'<div class="rg-ok">'+(p.metode==='kontant'?'Kontant':'MobilePay')+' '+kr(p.belob)+' <button type="button" class="lnk" data-rgfort="'+esc(b.uid)+'">fortryd</button></div>':'<div class="rg-bet"><input type="number" inputmode="numeric" min="0" value="'+(b.pris??'')+'" data-rgbel="'+esc(b.uid)+'" aria-label="Beløb"><button type="button" data-rgm="kontant" data-u="'+esc(b.uid)+'">Kontant</button><button type="button" data-rgm="mobilepay" data-u="'+esc(b.uid)+'">MobilePay</button></div>')+'</div>'}).join(''):'<p class="tom">Ingen afholdte bookinger i '+aar+' endnu.</p>';
+ h+='<h3 class="rg-h">Udgifter</h3><p class="lille">Kun udgifter, der bruges direkte til neglene (materialer, værktøj, kurser m.m.). Gem kvitteringen.</p>';
+ h+='<div class="rg-ny"><input type="date" id="uDato" value="'+dk(new Date())+'"><input id="uTekst" placeholder="Hvad er det? fx gel og negle"><input id="uBel" inputmode="decimal" placeholder="Beløb"><select id="uKat">'+KATEGORIER.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select><label class="rg-fil">Bilag (billede eller PDF)<input type="file" id="uFil" accept="image/*,application/pdf"></label><button type="button" id="uGem">Tilføj udgift</button></div><p class="fejl" id="uFejl"></p>';
+ h+=U.length?[...U].reverse().map(x=>'<div class="rg-row"><div><b>'+esc(x.dato.split('-').reverse().join('/'))+'</b> · '+esc(x.tekst)+'<br><small>'+esc(x.kategori)+(x.bilag?' · <a href="/api/bilag?id='+esc(x.bilag)+'" target="_blank" rel="noopener">se bilag</a>':' · intet bilag')+'</small></div><div class="rg-ok">'+kr(x.belob)+' <button type="button" class="lnk" data-uslet="'+esc(x.id)+'" data-d="'+esc(x.dato)+'">slet</button></div></div>').join(''):'<p class="tom">Ingen udgifter registreret i '+aar+'.</p>';
+ el.innerHTML=h;
+ document.getElementById('rgAar').onchange=e=>{rg.aar=Number(e.target.value);liste()};
+ document.getElementById('rgCsv').onclick=()=>csv(aar,B,bet,U,ind,udg,over,rub);
+}
+function laesBilag(fil){return new Promise((ok,fejl)=>{
+ if(fil.type==='application/pdf'){if(fil.size>8e6)return fejl(new Error('PDF-filen er for stor (maks 8 MB).'));const r=new FileReader();r.onload=()=>ok({type:'application/pdf',data:String(r.result).split(',')[1]});r.onerror=()=>fejl(new Error('Kunne ikke læse filen'));r.readAsDataURL(fil);return}
+ if(!/^image[/]/.test(fil.type))return fejl(new Error('Bilaget skal være et billede eller en PDF.'));
+ const img=new Image(),u=URL.createObjectURL(fil);img.onload=()=>{const m=1600,f=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*f);c.height=Math.round(img.height*f);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({type:'image/jpeg',data:c.toDataURL('image/jpeg',0.75).split(',')[1]})};img.onerror=()=>fejl(new Error('Kunne ikke læse billedet'));img.src=u})}
+function rgDag(s){return new Date(s).toLocaleDateString('da-DK',{timeZone:'Europe/Copenhagen',day:'numeric',month:'short',year:'numeric'})+' kl. '+kl(s)}
+function csv(aar,B,bet,U,ind,udg,over,rub){const nl=String.fromCharCode(13,10),q=v=>'"'+String(v??'').split('"').join('""')+'"',n=v=>String(v).replace('.',',');
+ let t=['Nails by Kate – regnskab '+aar,'','INDTÆGTER','Dato;Kunde;Behandling;Betaling;Beløb'].join(nl)+nl;
+ Object.values(bet).sort((a,b)=>a.dato.localeCompare(b.dato)).forEach(p=>{t+=[p.dato,q(p.navn),q(p.behandling),p.metode==='kontant'?'Kontant':'MobilePay',n(p.belob)].join(';')+nl});
+ t+=nl+'UDGIFTER'+nl+'Dato;Beskrivelse;Kategori;Beløb'+nl;U.forEach(x=>{t+=[x.dato,q(x.tekst),q(x.kategori),n(x.belob)].join(';')+nl});
+ t+=nl+'Indtægt i alt;;;'+n(ind)+nl+'Udgifter i alt;;;'+n(udg)+nl+'Overskud ('+rub+');;;'+n(over)+nl;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([String.fromCharCode(65279)+t],{type:'text/csv;charset=utf-8'}));a.download='nailsbykate-regnskab-'+aar+'.csv';document.body.appendChild(a);a.click();a.remove()}
+document.getElementById('liste').addEventListener('click',async e=>{const t=e.target;if(vis!=='regnskab')return;
+ const B=[...D.tidligere,...D.kommende];
+ try{
+  if(t.dataset.rgm){const u=t.dataset.u,b=B.find(x=>x.uid===u),inp=document.querySelector('[data-rgbel="'+u+'"]');const bel=Number(inp&&inp.value);if(!(bel>=0)||inp.value===''){alert('Skriv beløbet');return}
+   t.disabled=true;await post('/api/betaling',{uid:u,dato:dk(b.start),metode:t.dataset.rgm,belob:bel,navn:b.navn,behandling:b.behandling});await rgHent(rg.aar,true);liste()}
+  else if(t.dataset.rgfort){const u=t.dataset.rgfort,b=B.find(x=>x.uid===u);if(!confirm('Fjern registreringen af betalingen?'))return;await post('/api/betaling',{uid:u,dato:dk(b.start),metode:''});await rgHent(rg.aar,true);liste()}
+  else if(t.id==='uGem'){const f=document.getElementById('uFejl');f.textContent='';const d={dato:document.getElementById('uDato').value,tekst:document.getElementById('uTekst').value,belob:document.getElementById('uBel').value,kategori:document.getElementById('uKat').value};
+   const fil=document.getElementById('uFil').files[0];
+   t.disabled=true;try{if(fil){t.textContent='Læser bilag …';d.bilag=await laesBilag(fil)}await post('/api/udgift',d);const y=Number(d.dato.slice(0,4));await rgHent(y,true);rg.aar=y;liste()}catch(x){f.textContent=x.message;t.disabled=false;t.textContent='Tilføj udgift'}}
+  else if(t.dataset.uslet){if(!confirm('Slet udgiften?'))return;await post('/api/udgift',{dato:t.dataset.d,slet:t.dataset.uslet});await rgHent(rg.aar,true);liste()}
+ }catch(x){alert(x.message)}
+});
+
 async function tider(u){const b=find(u),P=document.getElementById('p-'+u),dato=P.querySelector('input').value,S=P.querySelector('.slots');if(!dato)return;S.innerHTML='<span class="msg">Henter ledige tider …</span>';
  try{const j=await fetch('/api/ledige?'+new URLSearchParams({dato,eventTypeId:b.eventTypeId||'',min:b.min||''}),{credentials:'same-origin'}).then(r=>r.json());if(j.fejl)throw new Error(j.fejl);
  S.innerHTML=j.tider.length?j.tider.map(t=>'<button type="button" data-ny="'+esc(t)+'">'+kl(t)+'</button>').join(''):'<span class="msg">Ingen ledige tider den dag.</span>'}catch(e){S.innerHTML='<span class="msg">Kunne ikke hente tider: '+esc(e.message)+'</span>'}}
